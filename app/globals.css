@@ -210,3 +210,22 @@ body{overscroll-behavior:none}
  .project-question-form button{min-width:72px;font-size:7px;padding:7px}
  .quick-prompts button{font-size:6px}
 }
+
+/* Project visual design studio */
+.project-workspace{grid-template-columns:repeat(3,minmax(0,1fr))}
+.project-image-studio{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid #175477;border-radius:8px;background:linear-gradient(145deg,#071e34,#041326);overflow-y:auto;overscroll-behavior:contain}
+.project-image-preview{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #1c668d;border-radius:6px;background:radial-gradient(circle at center,#0d3855,#031326);display:grid;place-items:center}
+.project-image-preview img{width:100%;height:100%;object-fit:contain}
+.project-image-preview span{position:absolute;left:7px;bottom:7px;padding:4px 6px;border-radius:3px;background:#00101dcc;color:#a5eaff;font:7px Orbitron;letter-spacing:.6px}
+.image-upload-button{display:block;text-align:center;padding:10px;border:1px dashed #2a9bc2;border-radius:5px;color:#82eaff;background:#06243b;font:8px Orbitron;cursor:pointer}
+.image-upload-button input{display:none}
+.canvas-label{color:#70c9e2;font:8px Orbitron;letter-spacing:.5px}
+.project-drawing-canvas{display:block;width:100%;aspect-ratio:16/9;height:auto;touch-action:none;border:1px solid #1b587c;border-radius:5px;background-color:#031326;background-image:linear-gradient(#12314a 1px,transparent 1px),linear-gradient(90deg,#12314a 1px,transparent 1px);background-size:24px 24px;cursor:crosshair}
+.image-studio-actions{display:flex;flex-direction:column;gap:6px}
+.image-studio-actions button{border:1px solid #2186ac;border-radius:5px;background:#07314d;color:#8ceaff;padding:8px 6px;font:7px Orbitron}
+.image-studio-note{margin:0;color:#668ca5;font-size:9px;line-height:1.4}
+@media(max-width:700px){
+ .project-workspace{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow-y:auto}
+ .project-canvas,.project-ask,.project-image-studio{min-height:360px}
+ .project-image-studio{overflow:visible}
+}
