@@ -69,6 +69,43 @@ const projectIdeas:Record<string,string[]> = {
     "Test a drinking-water delivery service"
   ]
 };
+const categoryImages:Record<string,string[]> = {
+ "Creative thinking":[
+ "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=640&q=75"
+ ],
+ "Deep reasoning":[
+ "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1506784983877-45594f5f4b2a?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=640&q=75"
+ ],
+ "Engineering lab":[
+ "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1535378620166-273708d44e4c?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1563770660941-10a63607739e?auto=format&fit=crop&w=640&q=75"
+ ],
+ "Code workshop":[
+ "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=640&q=75"
+ ],
+ "Business & entrepreneurship":[
+ "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=640&q=75",
+ "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=640&q=75"
+ ]
+};
 export default function Home(){
  const [ideaCategory,setIdeaCategory]=useState<string|null>(null),[messages,setMessages]=useState<Message[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false),[listening,setListening]=useState(false),[speaking,setSpeaking]=useState(false),[voiceEnabled,setVoiceEnabled]=useState(true),[notice,setNotice]=useState("");
  const recognition=useRef<RecognitionLike|null>(null),messagesBox=useRef<HTMLDivElement>(null);
@@ -89,6 +126,6 @@ export default function Home(){
   </div>
   <section className="conversation-panel"><div className="conversation-head"><b>◈ TALK TO MARK</b><span>{messages.length?messages.length+" MESSAGES":"YOUR AI CONVERSATION"}</span></div><div className="messages" ref={messagesBox}>{messages.length===0?<div className="empty-chat">Ask MARK to invent, analyse, design, code or solve a problem. Your conversation will appear here.</div>:messages.map((m,i)=><article className={"chat-message "+m.role} key={i}><b>{m.role==="assistant"?"MARK":"YOU"}</b><p>{m.content}</p>{m.role==="assistant"&&<button onClick={()=>speak(m.content)}>▶ PLAY VOICE</button>}</article>)}{busy&&<div className="thinking">MARK IS THINKING <i/><i/><i/></div>}</div>{notice&&<div className="notice">{notice}<button onClick={()=>setNotice("")}>DISMISS</button></div>}{speaking&&<div className="speaking">♫ MARK IS SPEAKING <button onClick={()=>{window.speechSynthesis.cancel();setSpeaking(false);}}>STOP</button></div>}<form className="command-input" onSubmit={submit}><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={key} rows={1} placeholder="Give MARK a command..."/><button type="button" className={listening?"mic active-mic":"mic"} onClick={toggleListening}>{listening?"■":"🎙"}</button><button className="send" type="submit" disabled={busy||!input.trim()}>TRANSMIT ↗</button></form><div className="input-foot"><span>ENTER TO TRANSMIT · SHIFT + ENTER FOR NEW LINE</span><span>SECURE SESSION · HUMAN CONTROL ENABLED</span></div></section>
   <footer className="hud-footer"><span>MARKPAUL AI © 2026</span><span>NEURAL SYSTEMS: OPERATIONAL</span><span>BUILT FOR IDEAS THAT MOVE THE WORLD</span></footer>
-  {ideaCategory&&<div className="ideas-backdrop" role="dialog" aria-modal="true" aria-label="Project idea library" onClick={()=>setIdeaCategory(null)}><section className="ideas-window" onClick={e=>e.stopPropagation()}><header className="ideas-header"><div><small>MARK KNOWLEDGE BASE</small><h2>PROJECT IDEA LIBRARY</h2><p>Choose an idea and MARK will help you plan and build it.</p></div><button className="ideas-close" onClick={()=>setIdeaCategory(null)}>✕</button></header><nav className="ideas-tabs">{Object.keys(projectIdeas).map(name=><button key={name} className={ideaCategory===name?"selected":""} onClick={()=>setIdeaCategory(name)}>{name}</button>)}</nav><div className="ideas-list">{projectIdeas[ideaCategory].map((idea,i)=><button className="idea-card" key={idea} onClick={()=>{setIdeaCategory(null);void sendMessage("I want to build this project: "+idea+". Give me a beginner-friendly plan, tools, estimated costs in Kenya, practical steps, and a first prototype I can make with little or no money.");}}><span>{String(i+1).padStart(2,"0")}</span><b>{idea}</b><i>USE IDEA ↗</i></button>)}</div><div className="ideas-foot">50 STARTING IDEAS · SELECT ONE TO WORK ON WITH MARK</div></section></div>}
+  {ideaCategory&&<div className="ideas-backdrop" role="dialog" aria-modal="true" aria-label="Project idea library" onClick={()=>setIdeaCategory(null)}><section className="ideas-window" onClick={e=>e.stopPropagation()}><header className="ideas-header"><img className="ideas-cover" src={categoryImages[ideaCategory][0]} alt={ideaCategory+" project inspiration"}/><div><small>MARK KNOWLEDGE BASE</small><h2>PROJECT IDEA LIBRARY</h2><p>Choose an idea and MARK will help you plan and build it.</p></div><button className="ideas-close" onClick={()=>setIdeaCategory(null)}>✕</button></header><nav className="ideas-tabs">{Object.keys(projectIdeas).map(name=><button key={name} className={ideaCategory===name?"selected":""} onClick={()=>setIdeaCategory(name)}>{name}</button>)}</nav><div className="ideas-list">{projectIdeas[ideaCategory].map((idea,i)=><button className="idea-card" key={idea} onClick={()=>{setIdeaCategory(null);void sendMessage("I want to build this project: "+idea+". Give me a beginner-friendly plan, tools, estimated costs in Kenya, practical steps, and a first prototype I can make with little or no money.");}}><img className="idea-image" src={categoryImages[ideaCategory][i%categoryImages[ideaCategory].length]} alt="" loading="lazy"/><span>{String(i+1).padStart(2,"0")}</span><b>{idea}</b><i>USE IDEA ↗</i></button>)}</div><div className="ideas-foot">50 STARTING IDEAS · SELECT ONE TO WORK ON WITH MARK</div></section></div>}
  </main>;
 }
