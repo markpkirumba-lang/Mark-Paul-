@@ -229,3 +229,6 @@ body{overscroll-behavior:none}
  .project-canvas,.project-ask,.project-image-studio{min-height:360px}
  .project-image-studio{overflow:visible}
 }
+
+/* Visual idea reference thumbnails in the project lab */
+.idea-reference-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.idea-reference-strip button{padding:2px;border:1px solid #1b6287;border-radius:4px;background:#04172a;overflow:hidden}.idea-reference-strip button:focus,.idea-reference-strip button:hover{border-color:#42eaff;box-shadow:0 0 10px #00bfff55}.idea-reference-strip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px}
