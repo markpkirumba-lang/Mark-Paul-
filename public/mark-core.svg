@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#082c56"/><stop offset=".55" stop-color="#031426"/><stop offset="1" stop-color="#020711"/></radialGradient>
+ <radialGradient id="orb"><stop stop-color="#75f7ff" stop-opacity=".65"/><stop offset=".45" stop-color="#087cff" stop-opacity=".25"/><stop offset="1" stop-color="#00132c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold"><stop stop-color="#ffcb54" stop-opacity="0"/><stop offset=".5" stop-color="#ffd36b"/><stop offset="1" stop-color="#ffcb54" stop-opacity="0"/></linearGradient>
+ <linearGradient id="blue"><stop stop-color="#08bfff" stop-opacity="0"/><stop offset=".5" stop-color="#39eaff"/><stop offset="1" stop-color="#08bfff" stop-opacity="0"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<g opacity=".35" stroke="#0879c9"><path d="M0 90H1600M0 810H1600M40 0V900M1560 0V900" stroke-width="2"/><path d="M0 130H1600M0 770H1600M0 450H1600" stroke-dasharray="3 14"/></g>
+<g opacity=".3" stroke="#147dbd" stroke-width="2"><rect x="30" y="105" width="340" height="250" rx="18"/><rect x="30" y="380" width="340" height="300" rx="18"/><rect x="1230" y="105" width="340" height="250" rx="18"/><rect x="1230" y="380" width="340" height="300" rx="18"/></g>
+<circle cx="800" cy="405" r="365" fill="url(#orb)"/>
+<g transform="translate(800 405)" filter="url(#glow)">
+ <circle r="238" stroke="#087eff" stroke-width="2" opacity=".55"/><circle r="215" stroke="#29dfff" stroke-width="1.5" stroke-dasharray="5 12" opacity=".8"/>
+ <ellipse rx="285" ry="105" stroke="#08c9ff" stroke-width="5" transform="rotate(-22)" opacity=".85"/>
+ <ellipse rx="285" ry="105" stroke="#ffcb54" stroke-width="5" transform="rotate(29)" opacity=".9"/>
+ <ellipse rx="325" ry="145" stroke="#168cff" stroke-width="2" stroke-dasharray="3 12" transform="rotate(12)" opacity=".8"/>
+ <circle r="142" fill="#031a38" stroke="#35eaff" stroke-width="5"/>
+ <circle r="128" stroke="#168dff" stroke-width="3" stroke-dasharray="2 8"/>
+ <path d="M-120 -30Q-55 -135 20 -65T120 -15M-100 55Q-10 -5 20 55T105 25M-70 -100Q-10 -40 60 -100M-90 95Q0 30 95 100" stroke="#23bfff" stroke-width="3" opacity=".8"/>
+ <circle r="22" fill="#4ceeff"/><circle r="22" fill="#4ceeff" opacity=".4"/>
+</g>
+<g filter="url(#glow)" opacity=".9"><path d="M800 540V690M760 570L800 690L840 570" stroke="#26dfff" stroke-width="5"/><ellipse cx="800" cy="690" rx="360" ry="40" stroke="#19cfff" stroke-width="4"/><ellipse cx="800" cy="690" rx="250" ry="22" stroke="#ffcb54" stroke-width="2"/></g>
+<g fill="#5cecff" filter="url(#glow)"><circle cx="800" cy="40" r="4"/><circle cx="420" cy="280" r="3"/><circle cx="1180" cy="240" r="3"/><circle cx="500" cy="650" r="3"/><circle cx="1100" cy="650" r="3"/></g>
+<g stroke="url(#blue)" stroke-width="3" opacity=".65"><path d="M0 55H1600M0 845H1600"/><path d="M20 30H430L470 70H1130L1170 30H1580"/></g>
+</svg>
