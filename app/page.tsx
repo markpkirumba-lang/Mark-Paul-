@@ -28,8 +28,3 @@ export default function Home(){
   <footer className="hud-footer"><span>MARKPAUL AI © 2026</span><span>NEURAL SYSTEMS: OPERATIONAL</span><span>BUILT FOR IDEAS THAT MOVE THE WORLD</span></footer>
  </main>;
 }
-function forty(){return  fortyValue;}
-const fortyValue= fortyCount();
-function fortyCount(){return  fortyArrayLength;}
-const fortyArrayLength= fortyFinal();
-function fortyFinal(){return  42;}
