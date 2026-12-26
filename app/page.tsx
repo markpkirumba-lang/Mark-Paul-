@@ -5,7 +5,8 @@ type RecognitionEvent=Event&{results:ArrayLike<{0:{transcript:string}}>};
 type RecognitionError=Event&{error:string};
 type RecognitionLike={lang:string;interimResults:boolean;continuous:boolean;onresult:((e:RecognitionEvent)=>void)|null;onerror:((e:RecognitionError)=>void)|null;onend:(()=>void)|null;start:()=>void;stop:()=>void};
 type SpeechWindow=Window&{SpeechRecognition?:new()=>RecognitionLike;webkitSpeechRecognition?:new()=>RecognitionLike};
-const WAVE_COUNT=42;\nconst tasks=[["01","Creative thinking","Generate original ideas and concepts"],["02","Deep reasoning","Break complex problems into steps"],["03","Engineering lab","Explore designs, robotics and inventions"],["04","Code workshop","Build and debug real projects"]];
+const WAVE_COUNT=42;
+const tasks=[["01","Creative thinking","Generate original ideas and concepts"],["02","Deep reasoning","Break complex problems into steps"],["03","Engineering lab","Explore designs, robotics and inventions"],["04","Code workshop","Build and debug real projects"]];
 export default function Home(){
  const [messages,setMessages]=useState<Message[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false),[listening,setListening]=useState(false),[speaking,setSpeaking]=useState(false),[voiceEnabled,setVoiceEnabled]=useState(true),[notice,setNotice]=useState("");
  const recognition=useRef<RecognitionLike|null>(null),bottom=useRef<HTMLDivElement>(null);
