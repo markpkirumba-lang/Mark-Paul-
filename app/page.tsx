@@ -124,6 +124,15 @@ export default function Home(){
  function reset(){setMessages([]);setInput("");setNotice("");setActiveProject(null);setProjectNotes("");setProjectProblem("");setProjectGoal("");setProjectImage("");setImageLabel("");setProjectStage(0);setProjectChecks([false,false,false,false,false,false]);window.speechSynthesis?.cancel();setSpeaking(false);}
  return <main className="command-center">
   <header className="hud-header"><div className="brand"><div className="brand-icon">M</div><div><b>MARKPAUL AI</b><small>ADVANCED INTELLIGENCE SYSTEM</small></div></div><nav><span className="nav-active">COMMAND CENTER</span><span>AI CORE</span><span>PROJECT LAB</span><span>ENGINEERING</span><span>SYSTEMS</span></nav><div className="system-live"><i/> SYSTEM ONLINE</div></header>
+  <section className="classic-actions" aria-label="MARK navigation">
+   <button onClick={reset}>＋ New chat</button>
+   <button onClick={()=>setIdeaCategory("Creative thinking")}>Project library</button>
+   <button onClick={()=>setIdeaCategory("Engineering lab")}>Engineering</button>
+   <button onClick={()=>setIdeaCategory("Code workshop")}>Code workshop</button>
+   <button onClick={()=>setIdeaCategory("Business & entrepreneurship")}>Business studio</button>
+   <button onClick={()=>setIdeaCategory("Deep reasoning")}>Deep reasoning</button>
+   <span>{savedProjects.length} saved projects</span>
+  </section>
   <div className="dashboard">
    <aside className="hud-panel left-panel"><div className="panel-title">SYSTEM OVERVIEW <span>LIVE</span></div><div className="metric"><span>Creative engine</span><b>ACTIVE</b></div><div className="meter"><i style={{width:"92%"}}/></div><div className="metric"><span>Reasoning core</span><b>READY</b></div><div className="meter"><i style={{width:"86%"}}/></div><div className="metric"><span>Voice interface</span><b>{listening?"LISTENING":"STANDBY"}</b></div><div className="meter"><i style={{width:listening?"100%":"68%"}}/></div><div className="panel-divider"/><div className="panel-title">ACTIVE MODULES</div>{tasks.map(t=><div className="module" key={t[0]}><span>{t[0]}</span><div><b>{t[1]}</b><small>{t[2]}</small></div><i/> </div>)}<button className="outline-action" onClick={reset}>＋ NEW SESSION</button></aside>
    <section className="core-stage"><div className="stage-top"><span>MARK 01</span><span>NEURAL CORE DIAGNOSTICS</span><span>V 1.0.0</span></div><div className="core-visual"><div className="core-orbit orbit-a"/><div className="core-orbit orbit-b"/><div className="core-orbit orbit-c"/><div className="core-sphere"><div className="sphere-grid"/><div className="core-letter">M</div></div><div className="core-platform"/></div><div className="core-name">MARK <span>AI CORE</span></div><div className="core-state"><i/>{busy?"THINKING":listening?"LISTENING":speaking?"SPEAKING":"READY"} <small>• KSh 0 · LOCAL MODE</small></div><div className="waveform">{Array.from({length: WAVE_COUNT},(_,i)=><i key={i} style={{height:(8+Math.abs(Math.sin(i*1.7))*30)+"px"}}/>)}</div><p className="core-caption">“Ideas become reality when intelligence meets imagination.”</p></section>
