@@ -582,3 +582,18 @@ html,body{background:var(--classic-bg)!important;color:var(--classic-ink)!import
  .send{font-size:10px!important;padding:0 10px!important}
  .project-workspace{grid-template-columns:1fr!important}
 }
+
+
+/* Simple navigation for classic MARK */
+.classic-actions{
+ width:min(100%,1040px);margin:14px auto 18px;padding:0 16px;
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.classic-actions button{
+ border:1px solid #dce3eb;background:#fff;color:#263341;
+ border-radius:9px;padding:10px 13px;font:600 12px Arial,sans-serif;
+}
+.classic-actions button:first-child{background:#2563eb;color:#fff;border-color:#2563eb}
+.classic-actions button:active{background:#eaf1ff}
+.classic-actions span{margin-left:auto;color:#687582;font:12px Arial,sans-serif}
+@media(max-width:650px){.classic-actions{gap:7px;margin:10px auto 14px;padding:0 12px}.classic-actions button{padding:9px 10px;font-size:11px}.classic-actions span{width:100%;margin:2px 0 0}}
