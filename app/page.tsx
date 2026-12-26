@@ -1,208 +1,35 @@
 "use client";
-
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-
-type Message = { role: "user" | "assistant"; content: string };
-type SpeechRecognitionResultEvent = Event & { results: SpeechRecognitionResultList };
-type SpeechRecognitionErrorEvent = Event & { error: string };
-type SpeechRecognitionLike = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-};
-type SpeechWindow = Window & {
-  SpeechRecognition?: new () => SpeechRecognitionLike;
-  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-};
-
-const starters = [
-  { icon: "⚙️", title: "Mechanical engineering", prompt: "Help me plan a mechanical engineering project. Ask me about the problem, size, materials, and budget." },
-  { icon: "🤖", title: "Robotics & invention", prompt: "I want to invent a useful robot. Help me develop the idea step by step." },
-  { icon: "🧬", title: "Medical engineering", prompt: "Explain an exciting medical engineering technology and how it works." },
-  { icon: "💻", title: "Technology & coding", prompt: "Help me design and build a technology project from beginner level." }
-];
-
-export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
-  const [notice, setNotice] = useState("");
-  const recognition = useRef<SpeechRecognitionLike | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, busy]);
-
-  useEffect(() => () => {
-    recognition.current?.stop();
-    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
-  }, []);
-
-  function speak(text: string) {
-    if (!voiceEnabled || typeof window === "undefined" || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1;
-    utterance.pitch = 1;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(utterance);
-  }
-
-  async function sendMessage(text = input) {
-    const content = text.trim();
-    if (!content || busy) return;
-    const nextMessages: Message[] = [...messages, { role: "user", content }];
-    setMessages(nextMessages);
-    setInput("");
-    setNotice("");
-    setBusy(true);
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to reach MARK PAUL AI.");
-      const updated = [...nextMessages, { role: "assistant" as const, content: data.reply }];
-      setMessages(updated);
-      speak(data.reply);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Something went wrong.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function toggleListening() {
-    if (listening) {
-      recognition.current?.stop();
-      setListening(false);
-      return;
-    }
-    const speechWindow = window as SpeechWindow;
-    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
-    if (!Recognition) {
-      setNotice("Voice typing is not supported by this browser. Try Chrome on Android, or type your message.");
-      return;
-    }
-    const instance = new Recognition();
-    instance.lang = "en-KE";
-    instance.interimResults = true;
-    instance.continuous = false;
-    instance.onresult = (event) => {
-      const transcript = Array.from(event.results).map((result) => result[0].transcript).join("");
-      setInput(transcript);
-    };
-    instance.onerror = (event) => {
-      setNotice(event.error === "not-allowed" ? "Please allow microphone access in your browser." : "Voice input stopped. Please try again.");
-      setListening(false);
-    };
-    instance.onend = () => setListening(false);
-    recognition.current = instance;
-    setNotice("");
-    setListening(true);
-    try { instance.start(); } catch { setListening(false); setNotice("Could not start the microphone. Please try again."); }
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void sendMessage();
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      void sendMessage();
-    }
-  }
-
-  function newChat() {
-    setMessages([]);
-    setNotice("");
-    setInput("");
-    window.speechSynthesis?.cancel();
-    setSpeaking(false);
-  }
-
-  return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand-lockup">
-          <div className="brand-mark">MP</div>
-          <div><strong>MARK PAUL AI</strong><span>INVENT • ENGINEER • DISCOVER</span></div>
-        </div>
-        <button className="new-chat" onClick={newChat}>＋ <span>New conversation</span></button>
-        <div className="side-label">YOUR WORKSPACE</div>
-        <div className="side-link active"><span>✳</span> AI Assistant</div>
-        <div className="side-link"><span>⚙</span> Engineering lab <small>Coming soon</small></div>
-        <div className="side-link"><span>◇</span> Invention studio <small>Coming soon</small></div>
-        <div className="side-link"><span>⌘</span> Code workshop <small>Coming soon</small></div>
-        <div className="side-footer"><span className="status-dot" /> Your ideas start here.<br /><span className="muted">MARK PAUL AI · Preview 0.1</span></div>
-      </aside>
-
-      <section className="main-panel">
-        <header className="topbar">
-          <div className="mobile-brand"><div className="brand-mark small">MP</div><strong>MARK PAUL AI</strong></div>
-          <div className="topbar-tag"><span className="status-dot" /> AI WORKSPACE</div>
-          <button className="voice-toggle" onClick={() => { setVoiceEnabled(!voiceEnabled); if (voiceEnabled) window.speechSynthesis?.cancel(); }} title="Toggle spoken replies">
-            {voiceEnabled ? "◖)) Voice on" : "◖ Voice off"}
-          </button>
-        </header>
-
-        <div className="conversation">
-          {messages.length === 0 ? (
-            <div className="welcome">
-              <div className="eyebrow"><span className="eyebrow-line" /> YOUR IDEAS. YOUR NEXT BREAKTHROUGH.</div>
-              <h1>Think beyond.<br /><span>Build what matters.</span></h1>
-              <p className="welcome-copy">I'm MARK PAUL AI — your partner for engineering, invention, technology, and discovery. What shall we create today?</p>
-              <div className="starter-grid">
-                {starters.map((item) => <button className="starter-card" key={item.title} onClick={() => void sendMessage(item.prompt)}>
-                  <span className="starter-icon">{item.icon}</span><strong>{item.title}</strong><span className="starter-arrow">↗</span>
-                </button>)}
-              </div>
-            </div>
-          ) : (
-            <div className="messages">
-              {messages.map((message, index) => <article className={`message ${message.role}`} key={index}>
-                <div className="message-avatar">{message.role === "assistant" ? "MP" : "YOU"}</div>
-                <div className="message-body"><div className="message-author">{message.role === "assistant" ? "MARK PAUL AI" : "YOU"}</div><p>{message.content}</p>
-                  {message.role === "assistant" && <button className="speak-button" onClick={() => speak(message.content)}>▶ Listen to reply</button>}
-                </div>
-              </article>)}
-              {busy && <div className="thinking"><span /><span /><span /> MARK PAUL AI is thinking</div>}
-              <div ref={bottomRef} />
-            </div>
-          )}
-        </div>
-
-        <div className="composer-wrap">
-          {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice("")}>Dismiss</button></div>}
-          {speaking && <div className="speaking-indicator">♫ Speaking your answer <button onClick={() => { window.speechSynthesis.cancel(); setSpeaking(false); }}>Stop</button></div>}
-          <form className="composer" onSubmit={handleSubmit}>
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleKeyDown} placeholder="Ask MARK PAUL AI anything..." rows={1} aria-label="Message MARK PAUL AI" />
-            <div className="composer-actions">
-              <span className="composer-hint">Enter to send · Shift + Enter for a new line</span>
-              <div className="action-buttons">
-                <button type="button" className={`mic-button ${listening ? "listening" : ""}`} onClick={toggleListening} aria-label={listening ? "Stop voice input" : "Start voice input"}>{listening ? "■" : "🎙"}</button>
-                <button type="submit" className="send-button" disabled={busy || !input.trim()} aria-label="Send message">{busy ? "…" : "↑"}</button>
-              </div>
-            </div>
-          </form>
-          <p className="disclaimer">MARK PAUL AI can make mistakes. Verify important engineering and medical information with qualified professionals.</p>
-        </div>
-      </section>
-    </main>
-  );
+type Message={role:"user"|"assistant";content:string};
+type RecognitionEvent=Event&{results:SpeechRecognitionResultList};
+type RecognitionError=Event&{error:string};
+type RecognitionLike={lang:string;interimResults:boolean;continuous:boolean;onresult:((e:RecognitionEvent)=>void)|null;onerror:((e:RecognitionError)=>void)|null;onend:(()=>void)|null;start:()=>void;stop:()=>void};
+type SpeechWindow=Window&{SpeechRecognition?:new()=>RecognitionLike;webkitSpeechRecognition?:new()=>RecognitionLike};
+const tasks=[["01","Creative thinking","Generate original ideas and concepts"],["02","Deep reasoning","Break complex problems into steps"],["03","Engineering lab","Explore designs, robotics and inventions"],["04","Code workshop","Build and debug real projects"]];
+export default function Home(){
+ const [messages,setMessages]=useState<Message[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false),[listening,setListening]=useState(false),[speaking,setSpeaking]=useState(false),[voiceEnabled,setVoiceEnabled]=useState(true),[notice,setNotice]=useState("");
+ const recognition=useRef<RecognitionLike|null>(null),bottom=useRef<HTMLDivElement>(null);
+ useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"});},[messages,busy]);
+ useEffect(()=>()=>{recognition.current?.stop();window.speechSynthesis?.cancel();},[]);
+ function speak(text:string){if(!voiceEnabled||!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1;u.onstart=()=>setSpeaking(true);u.onend=()=>setSpeaking(false);u.onerror=()=>setSpeaking(false);window.speechSynthesis.speak(u);}
+ async function sendMessage(text=input){const content=text.trim();if(!content||busy)return;const next=[...messages,{role:"user" as const,content}];setMessages(next);setInput("");setNotice("");setBusy(true);try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:next})});const d=await r.json();if(!r.ok)throw new Error(d.error||"MARK could not respond.");const updated=[...next,{role:"assistant" as const,content:d.reply}];setMessages(updated);speak(d.reply);}catch(e){setNotice(e instanceof Error?e.message:"Something went wrong.");}finally{setBusy(false);}}
+ function toggleListening(){if(listening){recognition.current?.stop();setListening(false);return;}const w=window as SpeechWindow;const API=w.SpeechRecognition||w.webkitSpeechRecognition;if(!API){setNotice("Voice input is not supported here. Try Chrome on Android.");return;}const rec=new API();rec.lang="en-KE";rec.interimResults=true;rec.continuous=false;rec.onresult=e=>setInput(Array.from(e.results).map(x=>x[0].transcript).join(""));rec.onerror=e=>{setNotice(e.error==="not-allowed"?"Allow microphone access to speak to MARK.":"Voice input stopped. Try again.");setListening(false);};rec.onend=()=>setListening(false);recognition.current=rec;setListening(true);setNotice("");try{rec.start();}catch{setListening(false);setNotice("Could not start the microphone.");}}
+ function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();void sendMessage();}
+ function key(e:KeyboardEvent<HTMLTextAreaElement>){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void sendMessage();}}
+ function reset(){setMessages([]);setInput("");setNotice("");window.speechSynthesis?.cancel();setSpeaking(false);}
+ return <main className="command-center">
+  <header className="hud-header"><div className="brand"><div className="brand-icon">M</div><div><b>MARKPAUL AI</b><small>ADVANCED INTELLIGENCE SYSTEM</small></div></div><nav><span className="nav-active">COMMAND CENTER</span><span>AI CORE</span><span>WORKSPACE</span><span>SYSTEMS</span></nav><div className="system-live"><i/> SYSTEM ONLINE</div></header>
+  <div className="dashboard">
+   <aside className="hud-panel left-panel"><div className="panel-title">SYSTEM OVERVIEW <span>LIVE</span></div><div className="metric"><span>Creative engine</span><b>ACTIVE</b></div><div className="meter"><i style={{width:"92%"}}/></div><div className="metric"><span>Reasoning core</span><b>READY</b></div><div className="meter"><i style={{width:"86%"}}/></div><div className="metric"><span>Voice interface</span><b>{listening?"LISTENING":"STANDBY"}</b></div><div className="meter"><i style={{width:listening?"100%":"68%"}}/></div><div className="panel-divider"/><div className="panel-title">ACTIVE MODULES</div>{tasks.map(t=><div className="module" key={t[0]}><span>{t[0]}</span><div><b>{t[1]}</b><small>{t[2]}</small></div><i/> </div>)}<button className="outline-action" onClick={reset}>＋ NEW SESSION</button></aside>
+   <section className="core-stage"><div className="stage-top"><span>MARK 01</span><span>NEURAL CORE DIAGNOSTICS</span><span>V 1.0.0</span></div><div className="core-visual"><div className="core-orbit orbit-a"/><div className="core-orbit orbit-b"/><div className="core-orbit orbit-c"/><div className="core-sphere"><div className="sphere-grid"/><div className="core-letter">M</div></div><div className="core-platform"/></div><div className="core-name">MARK <span>AI CORE</span></div><div className="core-state"><i/>{busy?"THINKING":listening?"LISTENING":speaking?"SPEAKING":"READY"} <small>• CREATIVE INTELLIGENCE ONLINE</small></div><div className="waveform">{Array.from({length: forty()},(_,i)=><i key={i} style={{height:(8+Math.abs(Math.sin(i*1.7))*30)+"px"}}/>)}</div><p className="core-caption">“Ideas become reality when intelligence meets imagination.”</p></section>
+   <aside className="hud-panel right-panel"><div className="panel-title">QUICK ACTIONS <span>04</span></div><button className="quick-action" onClick={()=>void sendMessage("Help me generate five original and useful invention ideas.")}>✧ <span>CREATIVE THINKING</span><b>↗</b></button><button className="quick-action" onClick={()=>void sendMessage("Help me reason through a difficult problem step by step.")}>◎ <span>DEEP REASONING</span><b>↗</b></button><button className="quick-action" onClick={()=>void sendMessage("Help me develop a robotics or engineering project.")}>⌘ <span>ENGINEERING LAB</span><b>↗</b></button><button className="quick-action" onClick={()=>void sendMessage("Help me build a software project and write its code.")}>⌁ <span>CODE WORKSHOP</span><b>↗</b></button><div className="panel-divider"/><div className="panel-title">INTERACTION SYSTEMS</div><div className="status-row"><span>◖ EARS · VOICE INPUT</span><b className={listening?"active-text":""}>{listening?"LISTENING":"READY"}</b></div><div className="status-row"><span>◉ BRAIN · REASONING</span><b>{busy?"PROCESSING":"ONLINE"}</b></div><div className="status-row"><span>◖ VOICE · SPEECH</span><b>{speaking?"SPEAKING":voiceEnabled?"ENABLED":"MUTED"}</b></div><div className="panel-divider"/><div className="panel-title">SYSTEM CONTROL</div><button className="voice-control" onClick={()=>{setVoiceEnabled(!voiceEnabled);if(voiceEnabled){window.speechSynthesis?.cancel();setSpeaking(false);}}}>{voiceEnabled?"♫ VOICE OUTPUT ON":"♫ VOICE OUTPUT OFF"}</button><button className="stop-control" onClick={()=>{recognition.current?.stop();window.speechSynthesis?.cancel();setListening(false);setSpeaking(false);}}>■ STOP VOICE</button></aside>
+  </div>
+  <section className="conversation-panel"><div className="conversation-head"><b>◈ TALK TO MARK</b><span>{messages.length?messages.length+" MESSAGES":"YOUR AI CONVERSATION"}</span></div><div className="messages">{messages.length===0?<div className="empty-chat">Ask MARK to invent, analyse, design, code or solve a problem. Your conversation will appear here.</div>:messages.map((m,i)=><article className={"chat-message "+m.role} key={i}><b>{m.role==="assistant"?"MARK":"YOU"}</b><p>{m.content}</p>{m.role==="assistant"&&<button onClick={()=>speak(m.content)}>▶ PLAY VOICE</button>}</article>)}{busy&&<div className="thinking">MARK IS THINKING <i/><i/><i/></div>}<div ref={bottom}/></div>{notice&&<div className="notice">{notice}<button onClick={()=>setNotice("")}>DISMISS</button></div>}{speaking&&<div className="speaking">♫ MARK IS SPEAKING <button onClick={()=>{window.speechSynthesis.cancel();setSpeaking(false);}}>STOP</button></div>}<form className="command-input" onSubmit={submit}><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={key} rows={1} placeholder="Give MARK a command..."/><button type="button" className={listening?"mic active-mic":"mic"} onClick={toggleListening}>{listening?"■":"🎙"}</button><button className="send" type="submit" disabled={busy||!input.trim()}>TRANSMIT ↗</button></form><div className="input-foot"><span>ENTER TO TRANSMIT · SHIFT + ENTER FOR NEW LINE</span><span>SECURE SESSION · HUMAN CONTROL ENABLED</span></div></section>
+  <footer className="hud-footer"><span>MARKPAUL AI © 2026</span><span>NEURAL SYSTEMS: OPERATIONAL</span><span>BUILT FOR IDEAS THAT MOVE THE WORLD</span></footer>
+ </main>;
 }
+function forty(){return  fortyValue;}
+const fortyValue= fortyCount();
+function fortyCount(){return  fortyArrayLength;}
+const fortyArrayLength= fortyFinal();
+function fortyFinal(){return  42;}
