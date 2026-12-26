@@ -135,3 +135,78 @@ body{overscroll-behavior:none}
  .idea-card{grid-template-columns:76px 22px minmax(0,1fr);min-height:75px}
  .idea-image{width:76px;height:57px}
 }
+
+/* Full branch workspaces for every MARK project category */
+.project-backdrop{padding:10px}
+.project-window{width:min(1180px,100%);height:min(94dvh,900px);max-height:94dvh}
+.project-studio-intro{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #124365;color:#8cb8ce;font-size:12px}
+.project-studio-intro b{flex:none;color:#62eaff;font:9px Orbitron;letter-spacing:1px}
+.custom-project-row{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid #123e60}
+.custom-project-row input{flex:1;min-width:0;background:#04172a;border:1px solid #1b587c;border-radius:6px;color:#e6faff;padding:10px;font:12px Rajdhani;outline:none}
+.custom-project-row button,.workspace-head-actions button,.canvas-actions button,.project-tools button,.project-question-form button{border:1px solid #2186ac;border-radius:5px;background:#07314d;color:#8ceaff;padding:9px 12px;font:8px Orbitron;letter-spacing:.5px}
+.workspace-header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid #15577d;background:linear-gradient(100deg,#092743,#041326)}
+.workspace-brand{min-width:0}
+.workspace-brand small{font:8px Orbitron;color:#61dff5;letter-spacing:1.1px}
+.workspace-brand h2{margin:6px 0;color:#e8faff;font:600 19px Rajdhani}
+.workspace-brand p{margin:0;color:#83aabe;font-size:11px}
+.workspace-head-actions{display:flex;gap:8px;align-items:center;flex:none}
+.workspace-toolbar{display:flex;justify-content:space-between;gap:8px;padding:10px 17px;border-bottom:1px solid #144668;background:#061a2d;color:#69cde8;font:8px Orbitron;letter-spacing:.6px}
+.workspace-toolbar span:first-child{color:#62edc9}
+.project-workspace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:13px;overflow:hidden}
+.project-canvas,.project-ask{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding:13px;border:1px solid #175477;border-radius:8px;background:linear-gradient(145deg,#071e34,#041326)}
+.workspace-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid #175477}
+.workspace-section-title b{font:10px Orbitron;color:#8ceaff;letter-spacing:.8px}
+.workspace-section-title small{font:7px Orbitron;color:#5a9bb9}
+.project-canvas label{display:flex;flex-direction:column;gap:5px;color:#70c9e2;font:8px Orbitron;letter-spacing:.5px}
+.project-canvas textarea,.project-question-form textarea{width:100%;resize:vertical;min-height:55px;max-height:105px;padding:9px;border:1px solid #1a5276;border-radius:5px;background:#031326;color:#e6faff;font:12px Rajdhani;outline:none}
+.project-canvas textarea:focus,.project-question-form textarea:focus,.custom-project-row input:focus{border-color:#40dfff;box-shadow:0 0 10px #00aaff22}
+.project-canvas textarea::placeholder,.project-question-form textarea::placeholder{color:#567d97}
+.project-canvas textarea.design-notes{min-height:82px;flex:1}
+.canvas-actions{display:flex;gap:7px;flex-wrap:wrap}
+.canvas-actions button{flex:1;min-width:130px}
+.project-tools{margin-top:auto;padding-top:9px;border-top:1px solid #144668}
+.project-tools>b{display:block;margin-bottom:8px;color:#66d9ee;font:8px Orbitron;letter-spacing:1px}
+.project-tools>div{display:flex;gap:6px;flex-wrap:wrap}
+.project-tools button{flex:1;min-width:100px;padding:8px 5px;font-size:7px}
+.ask-description{margin:0;color:#87a9bf;font-size:11px;line-height:1.45}
+.project-chat-history{flex:1;min-height:80px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5px;border:1px solid #123d5c;border-radius:6px;background:#020f1e}
+.project-chat-empty{height:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#668ca5}
+.project-chat-empty>div{display:grid;place-items:center;width:48px;height:48px;border:1px solid #1b9bc6;border-radius:50%;color:#70eaff;font:24px Orbitron;box-shadow:0 0 20px #00bfff44}
+.project-chat-empty b{font:8px Orbitron;color:#8beaff;letter-spacing:.8px}
+.project-chat-empty span{font-size:11px}
+.project-question-form{display:flex;gap:7px;align-items:stretch}
+.project-question-form textarea{flex:1;min-width:0;min-height:48px;max-height:90px;resize:vertical}
+.project-question-form button{min-width:90px}
+.project-question-form button:disabled{opacity:.4}
+.quick-prompts{display:flex;gap:6px;flex-wrap:wrap}
+.quick-prompts button{border:1px solid #174c6d;border-radius:4px;background:#061d32;color:#77c8df;padding:6px 8px;font:7px Orbitron}
+@media(max-width:700px){
+ .project-backdrop{padding:0}
+ .project-window{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border-left:0;border-right:0}
+ .project-studio-intro{padding:8px 10px;font-size:10px}
+ .project-studio-intro b{font-size:7px}
+ .custom-project-row{padding:8px;gap:5px}
+ .custom-project-row input{font-size:11px;padding:8px}
+ .custom-project-row button{font-size:7px;padding:8px 7px}
+ .workspace-header{padding:10px;align-items:flex-start}
+ .workspace-brand h2{font-size:15px}
+ .workspace-brand p{font-size:9px}
+ .workspace-head-actions{gap:4px}
+ .workspace-head-actions button{font-size:6px;padding:7px 6px}
+ .workspace-toolbar{padding:8px 9px;font-size:6px;letter-spacing:0;gap:4px}
+ .project-workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:7px;padding:7px;overflow-y:auto}
+ .project-canvas,.project-ask{padding:9px;gap:7px}
+ .workspace-section-title b{font-size:8px}
+ .workspace-section-title small{font-size:6px}
+ .project-canvas label{font-size:7px}
+ .project-canvas textarea{min-height:44px;max-height:75px;font-size:11px}
+ .project-canvas textarea.design-notes{min-height:55px}
+ .canvas-actions button{font-size:6px;padding:8px 5px}
+ .project-tools>div{gap:4px}
+ .project-tools button{font-size:6px;min-width:0}
+ .ask-description{font-size:9px}
+ .project-chat-history{min-height:80px}
+ .project-question-form textarea{font-size:11px;min-height:42px}
+ .project-question-form button{min-width:72px;font-size:7px;padding:7px}
+ .quick-prompts button{font-size:6px}
+}
