@@ -49,13 +49,28 @@ export default function Home() {
   }, [project.type]);
 
   function update(key: keyof typeof initial, value: string) {
-    setActive(null); setForm(prev => ({ ...prev, [key]: value })); setGenerated(false);
+    setForm(prev => {
+      const next = { ...prev, [key]: value };
+      if (active) {
+        const revised = { ...active, ...next };
+        setActive(revised);
+        setProjects(items => items.map(item => item.id === active.id ? revised : item));
+      }
+      return next;
+    });
   }
 
   function buildProject() {
     if (!form.name.trim() || !form.purpose.trim()) return;
-    const item: MachineProject = { ...form, id: crypto.randomUUID(), created: new Date().toISOString() };
-    setProjects(prev => [item, ...prev]); setActive(item); setGenerated(true); setTab("builder");
+    if (active) {
+      const revised = { ...active, ...form };
+      setActive(revised);
+      setProjects(items => items.map(item => item.id === active.id ? revised : item));
+    } else {
+      const item: MachineProject = { ...form, id: crypto.randomUUID(), created: new Date().toISOString() };
+      setProjects(prev => [item, ...prev]); setActive(item);
+    }
+    setGenerated(true); setTab("builder");
   }
 
   function openProject(item: MachineProject) {
@@ -97,17 +112,17 @@ export default function Home() {
         </header>
 
         {tab === "builder" && <div className="machine-content">
-          <div className="machine-heading"><div className="machine-kicker">MECHANICAL DESIGN & DEVELOPMENT / 01</div><h1>Build a machine.<br/><em>Bring an idea to life.</em></h1><p>Configure a machine concept, define its requirements and generate a preliminary engineering workspace with components, a design view and a fabrication plan.</p></div>
+          <div className="machine-heading"><div className="machine-kicker">MECHANICAL DESIGN & DEVELOPMENT / 01</div><h1>Build a machine.<br/><em>Bring an idea to life.</em></h1><p>Set the machine specifications once. MARK PAUL creates a concept layout, component overview and fabrication notes without a back-and-forth chat.</p></div>
           <div className="machine-builder-grid">
             <section className="machine-panel machine-form-panel">
-              <div className="machine-panel-head"><div><small>PROJECT CONFIGURATION</small><h2>Machine specifications</h2></div><span className="step-pill">STEP 01 / 04</span></div>
+              <div className="machine-panel-head"><div><small>PROJECT CONFIGURATION</small><h2>Machine specifications</h2></div><span className="step-pill">{active ? "EDITING DESIGN" : "DESIGN INPUT"}</span></div>
               <label>Machine name<input value={form.name} onChange={e => updateForm("name", e.target.value)} placeholder="e.g. Multi-purpose maize sheller"/></label>
               <label>Machine category<select value={form.type} onChange={e => updateForm("type", e.target.value)}>{machineTypes.map(t => <option key={t.name}>{t.name}</option>)}</select></label>
-              <label>What should this machine do?<textarea rows={3} value={form.purpose} onChange={e => updateForm("purpose", e.target.value)} placeholder="Describe the job, materials it handles and the problem it should solve..."/></label>
+              <label>Machine function<textarea rows={3} value={form.purpose} onChange={e => updateForm("purpose", e.target.value)} placeholder="Describe its purpose, material handled and intended output..."/></label>
               <div className="machine-two-fields"><label>Power source<select value={form.power} onChange={e => updateForm("power", e.target.value)}><option>Electric motor</option><option>Petrol engine</option><option>Diesel engine</option><option>Manual / human powered</option><option>Solar powered</option><option>Hydraulic system</option><option>Pneumatic system</option></select></label><label>Target capacity<input value={form.capacity} onChange={e => updateForm("capacity", e.target.value)} placeholder="e.g. 200 kg/hour"/></label></div>
               <label>Preferred main material<select value={form.material} onChange={e => updateForm("material", e.target.value)}><option>Mild steel</option><option>Stainless steel</option><option>Aluminium</option><option>Cast iron</option><option>Mixed materials</option><option>Not decided</option></select></label>
-              <label>Extra design requirements<textarea rows={2} value={form.notes} onChange={e => updateForm("notes", e.target.value)} placeholder="Budget, size limits, local availability, safety requirements..."/></label>
-              <button className="machine-primary" onClick={buildProject} disabled={!form.name.trim() || !form.purpose.trim()}>GENERATE MACHINE DESIGN WORKSPACE <span>↗</span></button>
+              <label>Design constraints and notes<textarea rows={2} value={form.notes} onChange={e => updateForm("notes", e.target.value)} placeholder="Budget, size limits, local availability, safety requirements..."/></label>
+              <button className="machine-primary" onClick={buildProject} disabled={!form.name.trim() || !form.purpose.trim()}>{active ? "SAVE DESIGN CHANGES" : "CREATE MACHINE DESIGN"} <span>↗</span></button>
               <p className="machine-form-note">Creates a preliminary concept workspace. Engineering calculations and safety validation are required before fabrication.</p>
             </section>
 
@@ -137,9 +152,9 @@ export default function Home() {
             </section>
           </div>
           {generated && active && <section className="machine-panel generated-panel">
-            <div className="machine-panel-head"><div><small>PROJECT WORKSPACE / {active.id.slice(0,8).toUpperCase()}</small><h2>{active.name} — engineering breakdown</h2></div><span className="step-pill">CONCEPT READY</span></div>
-            <div className="generated-grid"><div><h3>01 / Main assemblies</h3>{parts.map((part,i)=><div className="part-row" key={part}><b>{String(i+1).padStart(2,"0")}</b><span>{part}</span><small>TO DESIGN</small></div>)}</div><div><h3>02 / Fabrication sequence</h3><ol className="fabrication-list"><li>Confirm operating requirements and target output.</li><li>Prepare dimensioned drawings and calculate loads.</li><li>Select components, material grades and suppliers.</li><li>Build a safe prototype and inspect all assemblies.</li><li>Test under controlled conditions and document results.</li></ol><div className="safety-note">SAFETY GATE — Have a qualified mechanical engineer verify loads, rotating parts, guarding, electrical systems and emergency stops before fabrication or operation.</div></div></div>
-            <div className="machine-work-actions"><button onClick={()=>window.print()}>⤓ PRINT DESIGN BRIEF</button><button onClick={()=>setTab("projects")}>OPEN PROJECT FILES ↗</button></div>
+            <div className="machine-panel-head"><div><small>PROJECT WORKSPACE / {active.id.slice(0,8).toUpperCase()}</small><h2>{active.name} — design overview</h2></div><span className="step-pill">CONCEPT READY</span></div>
+            <div className="design-explanation"><b>DESIGN EXPLANATION</b><p>This is a preliminary {active.type.toLowerCase()} concept using {active.power.toLowerCase()} and {active.material.toLowerCase()} as the selected main material. The machine is arranged around a supporting frame, a power and transmission section, and a working assembly that performs the stated function: {active.purpose}</p><p>{active.capacity ? `Target capacity: ${active.capacity}.` : "Capacity has not been specified yet."} The assembly list below identifies the main systems to develop into detailed drawings.</p></div><div className="generated-grid"><div><h3>01 / Main assemblies</h3>{parts.map((part,i)=><div className="part-row" key={part}><b>{String(i+1).padStart(2,"0")}</b><span>{part}</span><small>TO DESIGN</small></div>)}</div><div><h3>02 / Fabrication sequence</h3><ol className="fabrication-list"><li>Confirm operating requirements and target output.</li><li>Prepare dimensioned drawings and calculate loads.</li><li>Select components, material grades and suppliers.</li><li>Build a safe prototype and inspect all assemblies.</li><li>Test under controlled conditions and document results.</li></ol><div className="safety-note">SAFETY GATE — Have a qualified mechanical engineer verify loads, rotating parts, guarding, electrical systems and emergency stops before fabrication or operation.</div></div></div>
+            <div className="machine-work-actions"><button onClick={()=>{setForm(active);setTab("builder");window.scrollTo({top:0,behavior:"smooth"});}}>✎ EDIT MACHINE DESIGN</button><button onClick={()=>window.print()}>⤓ PRINT DESIGN BRIEF</button><button onClick={()=>setTab("projects")}>OPEN PROJECT FILES ↗</button></div>
           </section>}
         </div>}
 
