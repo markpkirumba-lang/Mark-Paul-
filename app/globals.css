@@ -70,3 +70,18 @@ h1{font-size:clamp(42px,6vw,76px);line-height:1.07;letter-spacing:-.065em;margin
 .topbar{border-bottom-color:rgba(36,206,225,.26)}
 .composer{border-radius:7px}
 @media(max-width:760px){.conversation{padding:35px 16px 20px}.welcome h1{font-size:clamp(36px,10vw,52px)}.company-metrics{gap:6px}.company-metrics>div{padding:10px 8px}.company-metrics small,.company-metrics span{font-size:7px;letter-spacing:0}.company-metrics strong{font-size:16px}.company-metrics strong.live-state{font-size:12px}.starter-grid{grid-template-columns:1fr}.starter-card{min-height:60px;padding:13px 12px}.starter-arrow{font-size:8px}.welcome-copy{font-size:12px;margin-bottom:20px}}
+
+/* Mechanical company department dashboard details */
+.division-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px;padding:0 2px}
+.division-heading strong{display:block;color:#c9faff;font:700 11px 'DM Mono',monospace;letter-spacing:.13em}
+.division-heading span{display:block;color:#6498a9;font:8px 'DM Mono',monospace;letter-spacing:.07em;margin-top:5px}
+.division-heading .division-code{color:#32d9eb;border:1px solid rgba(50,217,235,.3);padding:7px 9px;border-radius:4px;white-space:nowrap;margin:0}
+.starter-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.starter-copy small{font:8px 'DM Mono',monospace;letter-spacing:.1em;color:#45c8d8}
+.starter-copy strong{line-height:1.4}
+.starter-card{min-height:78px}
+.starter-card:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,#1de6f1,transparent);opacity:.8}
+.starter-card:hover .starter-copy strong{color:#8ffaff;text-shadow:0 0 12px rgba(55,225,255,.32)}
+.starter-arrow{font-size:9px}
+@media(min-width:761px){.starter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.division-heading strong{font-size:10px}.division-heading span{font-size:7px;line-height:1.5}.division-heading .division-code{font-size:7px;padding:6px}.starter-card{min-height:66px}}
