@@ -48,3 +48,25 @@ h1{font-size:clamp(42px,6vw,76px);line-height:1.07;letter-spacing:-.065em;margin
 .topbar,.conversation,.composer-wrap{position:relative;z-index:1}
 @media(max-width:760px){.main-panel{background-size:auto 100%;background-position:center center}.main-panel:before{inset:0;width:auto;height:auto;aspect-ratio:auto;left:0;top:0;transform:none;border-radius:0;animation:none}.main-panel:after{inset:0;width:auto;height:auto;left:0;top:0;transform:none;border-radius:0}}
 @media(prefers-reduced-motion:reduce){.main-panel:before,.main-panel:after{animation:none}}
+
+
+/* MARK PAUL Mechanical Systems company dashboard */
+.brand-lockup strong,.mobile-brand strong{letter-spacing:.09em}
+.brand-mark{border-radius:5px;background:linear-gradient(145deg,#143d51,#071724);border-color:rgba(74,220,255,.8);box-shadow:0 0 16px rgba(42,221,255,.28),inset 0 0 16px rgba(42,221,255,.2)}
+.welcome{max-width:880px}
+.welcome h1{font-size:clamp(38px,5.4vw,66px);letter-spacing:-.055em}
+.welcome-copy{max-width:690px;margin-bottom:25px}
+.company-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.company-metrics>div{min-width:0;padding:13px 14px 12px;border:1px solid rgba(50,213,240,.3);border-radius:7px;background:linear-gradient(145deg,rgba(3,28,42,.88),rgba(3,13,24,.84));box-shadow:inset 0 0 18px rgba(16,180,220,.07),0 5px 18px rgba(0,0,0,.2);position:relative;overflow:hidden}
+.company-metrics>div:after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:#19d8ed;box-shadow:0 0 12px #19d8ed}
+.company-metrics small,.company-metrics span{display:block;font:9px 'DM Mono',monospace;letter-spacing:.08em;color:#6ba8bb}
+.company-metrics strong{display:block;color:#c8faff;font:700 20px 'DM Mono',monospace;margin:8px 0 5px;text-shadow:0 0 12px rgba(40,220,255,.28)}
+.company-metrics strong.live-state{font-size:15px;color:#64f4d2}
+.starter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.starter-card{border-radius:7px;background:linear-gradient(110deg,rgba(5,35,50,.94),rgba(3,17,31,.9));border-color:rgba(38,201,225,.35);padding:16px 15px;min-height:70px}
+.starter-card strong{font-size:12px;letter-spacing:.015em}
+.starter-arrow{font:9px 'DM Mono',monospace;white-space:nowrap;letter-spacing:.04em}
+.side-link{border-radius:5px}
+.topbar{border-bottom-color:rgba(36,206,225,.26)}
+.composer{border-radius:7px}
+@media(max-width:760px){.conversation{padding:35px 16px 20px}.welcome h1{font-size:clamp(36px,10vw,52px)}.company-metrics{gap:6px}.company-metrics>div{padding:10px 8px}.company-metrics small,.company-metrics span{font-size:7px;letter-spacing:0}.company-metrics strong{font-size:16px}.company-metrics strong.live-state{font-size:12px}.starter-grid{grid-template-columns:1fr}.starter-card{min-height:60px;padding:13px 12px}.starter-arrow{font-size:8px}.welcome-copy{font-size:12px;margin-bottom:20px}}
