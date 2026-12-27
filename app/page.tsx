@@ -21,10 +21,10 @@ type SpeechWindow = Window & {
 };
 
 const starters = [
-  { icon: "⚙️", title: "Mechanical engineering", prompt: "Help me plan a mechanical engineering project. Ask me about the problem, size, materials, and budget." },
-  { icon: "🤖", title: "Robotics & invention", prompt: "I want to invent a useful robot. Help me develop the idea step by step." },
-  { icon: "🧬", title: "Medical engineering", prompt: "Explain an exciting medical engineering technology and how it works." },
-  { icon: "💻", title: "Technology & coding", prompt: "Help me design and build a technology project from beginner level." }
+  { icon: "⚙️", title: "Machine design & CAD", prompt: "Help me develop a mechanical machine design. Start with the function, loads, dimensions, materials, safety and manufacturing method." },
+  { icon: "🤖", title: "Industrial automation", prompt: "Help me design an industrial automation system with sensors, actuators, controls, safety and a practical implementation plan." },
+  { icon: "🧬", title: "Manufacturing & fabrication", prompt: "Help me plan a manufacturing project including fabrication processes, workshop equipment, materials, quality control and cost." },
+  { icon: "💻", title: "Mechanical maintenance", prompt: "Help me diagnose a mechanical equipment problem and prepare a safe inspection, maintenance and repair plan." }
 ];
 
 export default function Home() {
@@ -167,9 +167,9 @@ export default function Home() {
               <div className="eyebrow"><span className="eyebrow-line" /> MARK PAUL MECHANICAL SYSTEMS</div>
               <h1>Engineering ideas.<br /><span>Built for the real world.</span></h1>
               <p className="welcome-copy">An engineering and technology company workspace for mechanical design, industrial automation, product development, and practical innovation. Select a department or brief the engineering team on your next project.</p>
-              <div className="starter-grid">
+              <div className="company-metrics"><div><small>ENGINEERING DIVISIONS</small><strong>04</strong><span>DESIGN · BUILD · AUTOMATE</span></div><div><small>WORKSHOP STATUS</small><strong className="live-state">● ONLINE</strong><span>PROJECT DEVELOPMENT READY</span></div><div><small>CORE CAPABILITIES</small><strong>MECHANICAL</strong><span>CAD · FABRICATION · SYSTEMS</span></div></div><div className="starter-grid">
                 {starters.map((item) => <button className="starter-card" key={item.title} onClick={() => void sendMessage(item.prompt)}>
-                  <span className="starter-icon">{item.icon}</span><strong>{item.title}</strong><span className="starter-arrow">↗</span>
+                  <span className="starter-icon">{item.icon}</span><strong>{item.title}</strong><span className="starter-arrow">OPEN DIVISION ↗</span>
                 </button>)}
               </div>
             </div>
