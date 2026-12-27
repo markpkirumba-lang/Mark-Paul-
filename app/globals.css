@@ -187,3 +187,26 @@ h1{font-size:clamp(42px,6vw,76px);line-height:1.07;letter-spacing:-.065em;margin
 }
 @media(max-width:390px){.hud-layout{grid-template-columns:72px minmax(0,1fr) 88px}.hud-date{width:60px;height:60px}.hud-reactor-wrap{width:min(45vw,30vh)}.hud-armor-art{min-height:150px}.hud-module-row button{font-size:4px}}
 @media(max-height:560px) and (min-width:761px){.jarvis-hud-screen{padding-top:5px}.hud-topline{height:36px}.hud-layout{padding:4px 0}.hud-date{width:78px;height:78px}.hud-reactor-wrap{width:min(30vw,39vh)}.hud-armor-art svg{max-height:240px}.hud-bottom{padding-top:4px}.hud-module-row button{padding:6px}}
+
+/* MARK voice conversation console and humanoid robot display */
+.hud-reactor-core{padding:0;cursor:pointer;color:inherit;font-family:inherit;appearance:none;outline:none;transition:filter .2s,transform .2s}
+.hud-reactor-core:hover{filter:brightness(1.35);transform:scale(1.035)}
+.hud-reactor-core:focus-visible{outline:2px solid #a7ffff;outline-offset:7px}
+.hud-armor-art svg{overflow:visible}
+.voice-console-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#02070bdc;backdrop-filter:blur(9px)}
+.voice-console{width:min(430px,100%);max-height:90dvh;overflow:auto;padding:18px;border:1px solid #29dce9a8;background:linear-gradient(145deg,#0a2431f5,#030b13f8);box-shadow:0 0 45px #00cfe944,inset 0 0 30px #0a9eaa18;color:#c9fbff}
+.voice-console-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1a879455;padding-bottom:12px;color:#69f7ed;font:10px 'DM Mono',monospace;letter-spacing:.15em}
+.voice-console-head i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65ffc9;box-shadow:0 0 10px #65ffc9;margin-right:8px}
+.voice-console-head button{border:1px solid #287f8c;background:#092330;color:#a8faff;font-size:20px;width:30px;height:30px}
+.voice-reactor{height:145px;display:grid;place-items:center;position:relative}
+.voice-reactor-ring{position:absolute;width:112px;height:112px;border:2px dashed #26dce8;border-radius:50%;box-shadow:0 0 18px #00ddec55;animation:hudSpin 12s linear infinite}
+.voice-reactor-core{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#eaffff 0%,#5deaff 12%,#0875aa 34%,#061b2a 72%);border:3px solid #4af6ff;box-shadow:0 0 22px #00dfff,0 0 55px #00b8dc55;color:#eaffff;font:800 30px 'DM Mono',monospace;text-shadow:0 0 15px #00faff}
+.voice-state{text-align:center;color:#71f7ed;font:9px 'DM Mono',monospace;letter-spacing:.13em;margin:4px 0 14px}
+.voice-transcript{padding:10px 12px;margin:8px 0;background:#0b2634;border-left:2px solid #20d9e5;color:#d0f8fa;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.voice-transcript small{display:block;color:#57bdc8;font:8px 'DM Mono',monospace;letter-spacing:.12em;margin-bottom:5px}
+.voice-transcript.reply{border-left-color:#c7a73e}
+.voice-transcript.reply small{color:#d7bb60}
+.voice-mic{width:100%;padding:13px;margin-top:10px;border:1px solid #37e6ef;background:linear-gradient(90deg,#07506a,#0a3448);color:#cfffff;font:10px 'DM Mono',monospace;letter-spacing:.1em;box-shadow:0 0 16px #00cde633}
+.voice-mic.listening{background:#5c1923;border-color:#ff657b;color:#fff}
+.voice-mic:disabled{opacity:.75}
+.voice-console p{color:#6998a5;text-align:center;font:8px 'DM Mono',monospace;line-height:1.6;margin:12px 0 0}
