@@ -110,3 +110,18 @@ h1{font-size:clamp(42px,6vw,76px);line-height:1.07;letter-spacing:-.065em;margin
 .design-explanation b{display:block;color:#60e7ef;font:9px 'DM Mono',monospace;letter-spacing:.14em;margin-bottom:8px}
 .design-explanation p{color:#a6c8d1;font-size:10px;line-height:1.75;margin:5px 0}
 @media(max-width:700px){.design-explanation{padding:12px}.design-explanation p{font-size:9px}}
+
+/* Interactive Three.js CAD viewport */
+.cad-workspace{border:1px solid #279cb35c;background:#03101c;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 35px #0ac9e00b}
+.cad-toolbar{height:40px;display:flex;align-items:center;gap:13px;padding:0 11px;border-bottom:1px solid #32c6d52e;background:#061a29;color:#65aab8;font:8px 'DM Mono',monospace;letter-spacing:.08em}
+.cad-toolbar>span:first-child{color:#78f5e5}.cad-toolbar>span:first-child i{display:inline-block;width:6px;height:6px;background:#44f3be;border-radius:50%;box-shadow:0 0 9px #44f3be;margin-right:6px}
+.cad-toolbar>span:nth-child(2){flex:1}.cad-toolbar button,.cad-dimension-title button{background:#082b3b;border:1px solid #299daf66;color:#8feaf1;border-radius:3px;padding:6px 8px;font:8px 'DM Mono',monospace}
+.cad-canvas{display:block;width:100%;height:390px;touch-action:none;cursor:grab;outline:none}.cad-canvas:active{cursor:grabbing}
+.cad-dimension-panel{padding:12px 13px 10px;border-top:1px solid #32c6d52e;background:#061725}
+.cad-dimension-title{display:flex;justify-content:space-between;align-items:center;color:#5dd9e6;font:9px 'DM Mono',monospace;letter-spacing:.12em}
+.cad-sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:12px 0 6px}
+.cad-sliders label{display:block;color:#82acb9;font:8px 'DM Mono',monospace;letter-spacing:.08em}
+.cad-sliders strong{float:right;color:#c5faff;font-size:9px}
+.cad-sliders input{display:block;width:100%;height:4px;margin-top:12px;accent-color:#32d9ed}
+.cad-hint{color:#587f8c;font:8px 'DM Mono',monospace;line-height:1.5;margin-top:7px}
+@media(max-width:700px){.cad-toolbar{gap:6px;padding:0 7px;font-size:7px}.cad-toolbar button{font-size:7px;padding:6px 5px}.cad-canvas{height:300px}.cad-sliders{gap:9px}.cad-sliders label{font-size:7px}.cad-sliders strong{font-size:8px}.cad-hint{font-size:7px}}
