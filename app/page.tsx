@@ -21,10 +21,12 @@ type SpeechWindow = Window & {
 };
 
 const starters = [
-  { icon: "⚙️", title: "Machine design & CAD", prompt: "Help me develop a mechanical machine design. Start with the function, loads, dimensions, materials, safety and manufacturing method." },
-  { icon: "🤖", title: "Industrial automation", prompt: "Help me design an industrial automation system with sensors, actuators, controls, safety and a practical implementation plan." },
-  { icon: "🧬", title: "Manufacturing & fabrication", prompt: "Help me plan a manufacturing project including fabrication processes, workshop equipment, materials, quality control and cost." },
-  { icon: "💻", title: "Mechanical maintenance", prompt: "Help me diagnose a mechanical equipment problem and prepare a safe inspection, maintenance and repair plan." }
+  { icon: "⚙️", title: "Mechanical design & CAD", tag: "DESIGN OFFICE", prompt: "Act as the mechanical design department. Help me develop a real machine or mechanical product from requirements through engineering calculations, materials, dimensions, CAD workflow, drawings, safety checks and prototype planning." },
+  { icon: "🤖", title: "Robotics & automation", tag: "AUTOMATION DIVISION", prompt: "Act as the industrial automation department. Develop a practical robotics or automation project including sensors, motors, actuators, control logic, wiring concept, safety and implementation stages." },
+  { icon: "🏭", title: "Manufacturing & fabrication", tag: "PRODUCTION WORKSHOP", prompt: "Act as the manufacturing department. Plan a real fabrication or production project with process selection, workshop layout, machinery, tools, materials, quality checks, labour and cost estimate." },
+  { icon: "🚗", title: "Automotive engineering", tag: "MOBILITY SYSTEMS", prompt: "Act as the automotive engineering department. Help me design, inspect, improve or troubleshoot a vehicle system with clear engineering principles, components, safety and practical steps." },
+  { icon: "🔩", title: "Maintenance & repair", tag: "SERVICE DEPARTMENT", prompt: "Act as the mechanical maintenance department. Help diagnose equipment faults safely, identify likely causes, create an inspection checklist, recommend repair steps and preventive maintenance." },
+  { icon: "⚡", title: "Energy & power systems", tag: "ENERGY SYSTEMS", prompt: "Act as the energy engineering department. Develop a practical mechanical energy project such as a pump, turbine, generator drive or solar tracking mechanism, including calculations, components, materials and testing." }
 ];
 
 export default function Home() {
@@ -144,11 +146,14 @@ export default function Home() {
           <div><strong>MARK PAUL AI</strong><span>MECHANICAL ENGINEERING • DESIGN • BUILD</span></div>
         </div>
         <button className="new-chat" onClick={newChat}>＋ <span>New conversation</span></button>
-        <div className="side-label">YOUR WORKSPACE</div>
-        <div className="side-link active"><span>✳</span> Company dashboard</div>
-        <div className="side-link"><span>⚙</span> Mechanical design <small>Concept development</small></div>
-        <div className="side-link"><span>◇</span> Manufacturing studio <small>Workshop planning</small></div>
-        <div className="side-link"><span>⌘</span> Automation systems <small>Controls & robotics</small></div>
+        <div className="side-label">COMPANY DEPARTMENTS</div>
+        <div className="side-link active"><span>▦</span> Operations dashboard <small>Company overview</small></div>
+        <div className="side-link"><span>⚙</span> Mechanical design <small>CAD · Drawings · Prototypes</small></div>
+        <div className="side-link"><span>⌁</span> Robotics & automation <small>Controls · Sensors · Robotics</small></div>
+        <div className="side-link"><span>▤</span> Production workshop <small>Fabrication · Manufacturing</small></div>
+        <div className="side-link"><span>◇</span> Automotive systems <small>Mobility · Engines · Machines</small></div>
+        <div className="side-link"><span>ϟ</span> Energy engineering <small>Power · Pumps · Turbines</small></div>
+        <div className="side-link"><span>⌕</span> Maintenance services <small>Inspection · Repair</small></div>
         <div className="side-footer"><span className="status-dot" /> Your ideas start here.<br /><span className="muted">MARK PAUL AI · Preview 0.1</span></div>
       </aside>
 
@@ -167,9 +172,9 @@ export default function Home() {
               <div className="eyebrow"><span className="eyebrow-line" /> MARK PAUL MECHANICAL SYSTEMS</div>
               <h1>Engineering ideas.<br /><span>Built for the real world.</span></h1>
               <p className="welcome-copy">An engineering and technology company workspace for mechanical design, industrial automation, product development, and practical innovation. Select a department or brief the engineering team on your next project.</p>
-              <div className="company-metrics"><div><small>ENGINEERING DIVISIONS</small><strong>04</strong><span>DESIGN · BUILD · AUTOMATE</span></div><div><small>WORKSHOP STATUS</small><strong className="live-state">● ONLINE</strong><span>PROJECT DEVELOPMENT READY</span></div><div><small>CORE CAPABILITIES</small><strong>MECHANICAL</strong><span>CAD · FABRICATION · SYSTEMS</span></div></div><div className="starter-grid">
+              <div className="company-metrics"><div><small>ENGINEERING DIVISIONS</small><strong>06</strong><span>DESIGN · BUILD · SERVICE</span></div><div><small>ENGINEERING DESK</small><strong className="live-state">● ONLINE</strong><span>READY TO RECEIVE PROJECTS</span></div><div><small>COMPANY CAPABILITIES</small><strong>END-TO-END</strong><span>CONCEPT · DESIGN · PRODUCTION</span></div></div><div className="division-heading"><div><strong>ENGINEERING DIVISIONS</strong><span>SELECT A DEPARTMENT TO OPEN ITS PROJECT WORKSPACE</span></div><span className="division-code">MP / ENG-06</span></div><div className="starter-grid">
                 {starters.map((item) => <button className="starter-card" key={item.title} onClick={() => void sendMessage(item.prompt)}>
-                  <span className="starter-icon">{item.icon}</span><strong>{item.title}</strong><span className="starter-arrow">OPEN DIVISION ↗</span>
+                  <span className="starter-icon">{item.icon}</span><span className="starter-copy"><small>{item.tag}</small><strong>{item.title}</strong></span><span className="starter-arrow">OPEN ↗</span>
                 </button>)}
               </div>
             </div>
