@@ -40,16 +40,11 @@ h1{font-size:clamp(42px,6vw,76px);line-height:1.07;letter-spacing:-.065em;margin
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
 
-/* Version 1 holographic reactor background — inspired by the supplied JARVIS reference */
-.main-panel{isolation:isolate;overflow:hidden}
-.main-panel:before{content:"";position:absolute;z-index:0;pointer-events:none;width:min(78vw,760px);aspect-ratio:1;left:54%;top:43%;transform:translate(-50%,-50%);border-radius:50%;opacity:.62;background:
-radial-gradient(circle,rgba(30,224,255,.2) 0 2%,rgba(17,154,222,.12) 5%,transparent 13%),
-repeating-radial-gradient(circle,transparent 0 35px,rgba(39,219,255,.19) 36px 37px,transparent 38px 55px),
-radial-gradient(circle,transparent 0 31%,rgba(34,221,255,.16) 31.2% 31.45%,transparent 31.7% 43%,rgba(44,191,255,.2) 43.2% 43.45%,transparent 43.7% 56%,rgba(55,224,255,.12) 56.2% 56.4%,transparent 56.7%);
--webkit-mask-image:radial-gradient(circle,black 0 58%,transparent 76%);mask-image:radial-gradient(circle,black 0 58%,transparent 76%);animation:reactorBreath 7s ease-in-out infinite}
-.main-panel:after{content:"";position:absolute;z-index:0;pointer-events:none;width:min(68vw,650px);aspect-ratio:1;left:54%;top:43%;transform:translate(-50%,-50%);border-radius:50%;opacity:.34;background:conic-gradient(from 0deg,transparent 0 8%,rgba(52,238,255,.7) 9%,transparent 10% 24%,rgba(57,139,255,.5) 25%,transparent 26% 49%,rgba(67,229,255,.55) 50%,transparent 51% 74%,rgba(52,238,255,.55) 75%,transparent 76%);-webkit-mask-image:radial-gradient(circle,transparent 0 48%,black 48.3% 49%,transparent 49.5% 60%,black 60.3% 60.7%,transparent 61%);mask-image:radial-gradient(circle,transparent 0 48%,black 48.3% 49%,transparent 49.5% 60%,black 60.3% 60.7%,transparent 61%);animation:reactorRotate 42s linear infinite}
+
+/* Full-screen JARVIS-style HUD background, matching the supplied reference */
+.main-panel{isolation:isolate;overflow:hidden;background-color:#020b12;background-image:linear-gradient(90deg,rgba(0,8,15,.68),rgba(0,10,18,.2) 48%,rgba(0,8,15,.68)),url('/jarvis-hud.svg');background-size:cover;background-position:center center;background-repeat:no-repeat}
+.main-panel:before{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 15%,rgba(0,5,12,.12) 65%,rgba(0,4,9,.58) 100%);opacity:1}
+.main-panel:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,rgba(77,235,255,.08) 1px,transparent 2px,transparent 5px);opacity:.22}
 .topbar,.conversation,.composer-wrap{position:relative;z-index:1}
-@keyframes reactorRotate{to{rotate:360deg}}
-@keyframes reactorBreath{0%,100%{opacity:.38;filter:brightness(.8)}50%{opacity:.7;filter:brightness(1.35)}}
-@media(max-width:760px){.main-panel:before{width:115vw;left:50%;top:39%;opacity:.55}.main-panel:after{width:96vw;left:50%;top:39%;opacity:.3}.conversation{z-index:1}}
+@media(max-width:760px){.main-panel{background-size:auto 100%;background-position:center center}.main-panel:before{inset:0;width:auto;height:auto;aspect-ratio:auto;left:0;top:0;transform:none;border-radius:0;animation:none}.main-panel:after{inset:0;width:auto;height:auto;left:0;top:0;transform:none;border-radius:0}}
 @media(prefers-reduced-motion:reduce){.main-panel:before,.main-panel:after{animation:none}}
