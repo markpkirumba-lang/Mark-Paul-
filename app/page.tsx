@@ -151,6 +151,36 @@ export default function Home() {
   const [tab, setTab] = useState<"builder" | "projects" | "library">("builder");
   const [generated, setGenerated] = useState(false);
   const [hudMode, setHudMode] = useState(true);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceText, setVoiceText] = useState("");
+  const [voiceReply, setVoiceReply] = useState("");
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  function startVoiceInput() {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) { setVoiceReply("Voice input is not supported here. Try Chrome on Android."); return; }
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-KE"; recognition.interimResults = false; recognition.maxAlternatives = 1;
+    recognitionRef.current = recognition;
+    recognition.onstart = () => setVoiceListening(true);
+    recognition.onend = () => setVoiceListening(false);
+    recognition.onerror = () => { setVoiceListening(false); setVoiceReply("Microphone unavailable. Check browser microphone permission."); };
+    recognition.onresult = async (event: any) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      setVoiceText(transcript); if (!transcript.trim()) return;
+      setVoiceBusy(true); setVoiceReply("");
+      try {
+        const response = await fetch("/api/chat", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({messages:[{role:"user",content:transcript}]}) });
+        const data = await response.json(); const reply = data.reply || data.error || "I could not complete that request.";
+        setVoiceReply(reply);
+        if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(reply); utterance.lang="en-KE"; window.speechSynthesis.speak(utterance); }
+      } catch { setVoiceReply("Connection problem. Please try again."); } finally { setVoiceBusy(false); }
+    };
+    recognition.start();
+  }
+  function closeVoice() { recognitionRef.current?.stop?.(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); setVoiceListening(false); setVoiceOpen(false); }
+
 
   useEffect(() => {
     try { setProjects(JSON.parse(localStorage.getItem("mp-machine-projects") || "[]")); } catch { setProjects([]); }
@@ -246,32 +276,56 @@ export default function Home() {
             </aside>
             <section className="hud-center">
               <div className="hud-center-meta"><span>MARK PAUL / CENTRAL PROCESSOR</span><span>MP–01 · V 1.0</span></div>
-              <div className="hud-reactor-wrap"><div className="hud-orbit orbit-a"/><div className="hud-orbit orbit-b"/><div className="hud-orbit orbit-c"/><div className="hud-reactor-core"><div className="hud-core-glow"/><b>MP</b><small>MECHANICAL<br/>INTELLIGENCE</small></div><span className="hud-orbit-label label-top">SYSTEM CORE</span><span className="hud-orbit-label label-bottom">ENGINEERING ACTIVE</span></div>
+              <div className="hud-reactor-wrap"><div className="hud-orbit orbit-a"/><div className="hud-orbit orbit-b"/><div className="hud-orbit orbit-c"/><button className="hud-reactor-core" onClick={()=>setVoiceOpen(true)} aria-label="Open MARK voice conversation"><div className="hud-core-glow"/><b>M</b><small>VOICE LINK<br/>TAP TO TALK</small></button><span className="hud-orbit-label label-top">SYSTEM CORE</span><span className="hud-orbit-label label-bottom">ENGINEERING ACTIVE</span></div>
               <div className="hud-center-status"><i/> ALL SYSTEMS OPERATIONAL <span>DESIGN ENGINE READY</span></div>
               <div className="hud-center-tiny"><span>◈ PRECISION CONTROL</span><span>◈ 3D MODELLING</span><span>◈ MACHINE SYSTEMS</span></div>
             </section>
             <aside className="hud-right">
               <div className="hud-right-head"><small>03 / MECHANICAL AVATAR</small><b>MARK / SUIT SYSTEM</b></div>
               <div className="hud-armor-art">
-                <div className="armor-halo"/><svg viewBox="0 0 260 370" role="img" aria-label="Futuristic red and gold mechanical armor illustration">
-                  <defs><linearGradient id="armorRed" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#ff6b48"/><stop offset=".45" stopColor="#9e1d19"/><stop offset="1" stopColor="#260d16"/></linearGradient><linearGradient id="armorGold" x1="0" x2="1"><stop stopColor="#fff3a0"/><stop offset=".45" stopColor="#d49b22"/><stop offset="1" stopColor="#5a3510"/></linearGradient><radialGradient id="armorLight"><stop stopColor="#fff"/><stop offset=".3" stopColor="#b6faff"/><stop offset="1" stopColor="#14bce8" stopOpacity="0"/></radialGradient></defs>
-                  <path d="M115 16 Q145 4 177 27 L194 69 181 117 156 140 107 130 81 98 86 48Z" fill="url(#armorRed)" stroke="#f7ad54" strokeWidth="2"/>
-                  <path d="M91 46 Q127 9 174 39 L167 82 Q130 111 94 79Z" fill="url(#armorGold)" stroke="#f8d76c" strokeWidth="2"/>
-                  <path d="M99 59 L122 52 116 72 96 77Z M143 52 L165 58 165 77 144 72Z" fill="#06121d" stroke="#8cf7ff" strokeWidth="2"/>
-                  <path d="M115 130 L80 143 43 177 25 263 58 286 97 224 113 201Z" fill="url(#armorRed)" stroke="#d68d43" strokeWidth="3"/>
-                  <path d="M157 132 L193 145 229 181 242 260 211 285 176 222 158 201Z" fill="url(#armorRed)" stroke="#d68d43" strokeWidth="3"/>
-                  <path d="M89 127 L130 113 171 131 189 211 164 281 95 281 70 211Z" fill="url(#armorRed)" stroke="#d9a64d" strokeWidth="3"/>
-                  <path d="M99 140 L130 130 160 142 153 188 108 188Z" fill="url(#armorGold)" stroke="#ffe28b" strokeWidth="2"/>
-                  <path d="M109 191 L151 191 167 266 130 304 92 266Z" fill="#791d1d" stroke="#dba34c" strokeWidth="3"/>
-                  <path d="M96 282 L126 299 116 358 80 363 72 341Z M164 282 L134 299 145 358 181 363 188 341Z" fill="url(#armorRed)" stroke="#dba34c" strokeWidth="3"/>
-                  <circle cx="130" cy="216" r="27" fill="#b5f9ff" opacity=".9"/><circle cx="130" cy="216" r="42" fill="url(#armorLight)"/>
-                  <path d="M45 182 L70 171 85 204 62 235 44 226Z M215 182 L190 171 175 204 198 235 216 226Z" fill="url(#armorGold)" stroke="#ffe18b" strokeWidth="2"/>
+                <div className="armor-halo"/>
+                <svg viewBox="0 0 280 390" role="img" aria-label="Full body industrial humanoid robot">
+                  <defs>
+                    <linearGradient id="botSteel" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#e4f1f4"/><stop offset=".22" stopColor="#718d9b"/><stop offset=".48" stopColor="#263b4a"/><stop offset=".73" stopColor="#9fb6bd"/><stop offset="1" stopColor="#172733"/></linearGradient>
+                    <linearGradient id="botDark" x1="0" x2="1"><stop stopColor="#263b49"/><stop offset=".5" stopColor="#101e2b"/><stop offset="1" stopColor="#58717c"/></linearGradient>
+                    <linearGradient id="botBlue" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#c9ffff"/><stop offset=".4" stopColor="#28dfff"/><stop offset="1" stopColor="#08709c"/></linearGradient>
+                    <radialGradient id="botGlow"><stop stopColor="#baffff" stopOpacity=".9"/><stop offset="1" stopColor="#00bce8" stopOpacity="0"/></radialGradient>
+                  </defs>
+                  <ellipse cx="140" cy="371" rx="84" ry="10" fill="#10d8ee" opacity=".18"/>
+                  <path d="M104 39Q104 12 140 10Q176 12 176 39L171 84Q163 101 140 103Q117 101 109 84Z" fill="url(#botSteel)" stroke="#b4d9df" strokeWidth="2"/>
+                  <path d="M111 48Q140 27 169 48L165 72Q140 87 115 72Z" fill="#071b2b" stroke="#5eafc4" strokeWidth="2"/>
+                  <path d="M119 57L136 54 134 65 119 68Z M144 54L161 57 161 68 146 65Z" fill="url(#botBlue)"/>
+                  <path d="M126 90L154 90 158 116 140 129 122 116Z" fill="url(#botDark)" stroke="#8aaeb8" strokeWidth="2"/>
+                  <path d="M94 117L119 105 140 117 161 105 186 117 204 171 188 224 92 224 76 171Z" fill="url(#botSteel)" stroke="#a8cbd1" strokeWidth="2"/>
+                  <path d="M105 124L140 139 175 124 182 177 140 199 98 177Z" fill="url(#botDark)" stroke="#668b9a" strokeWidth="2"/>
+                  <path d="M120 143L140 133 160 143 155 173 140 183 125 173Z" fill="#071b2b" stroke="#6e9aa9" strokeWidth="2"/>
+                  <circle cx="140" cy="157" r="17" fill="url(#botBlue)"/><circle cx="140" cy="157" r="29" fill="url(#botGlow)"/>
+                  <path d="M82 126L55 143 39 203 53 221 72 208 85 166Z M198 126L225 143 241 203 227 221 208 208 195 166Z" fill="url(#botSteel)" stroke="#8eb6c2" strokeWidth="2"/>
+                  <path d="M43 198L32 239 46 260 66 251 66 218Z M237 198L248 239 234 260 214 251 214 218Z" fill="url(#botDark)" stroke="#8eb6c2" strokeWidth="2"/>
+                  <circle cx="51" cy="213" r="13" fill="#152b3a" stroke="#52d9ef" strokeWidth="3"/><circle cx="229" cy="213" r="13" fill="#152b3a" stroke="#52d9ef" strokeWidth="3"/>
+                  <path d="M103 219L177 219 183 271 162 291 118 291 97 271Z" fill="url(#botDark)" stroke="#8eafb8" strokeWidth="2"/>
+                  <path d="M111 230L169 230 164 266 140 278 116 266Z" fill="url(#botSteel)" stroke="#7d9eaa" strokeWidth="2"/>
+                  <path d="M109 283L137 287 132 333 111 347 93 332 98 300Z M171 283L143 287 148 333 169 347 187 332 182 300Z" fill="url(#botSteel)" stroke="#9ab9c2" strokeWidth="2"/>
+                  <path d="M96 323L126 332 123 365 81 369 74 359Z M184 323L154 332 157 365 199 369 206 359Z" fill="url(#botDark)" stroke="#7ea5b2" strokeWidth="2"/>
+                  <path d="M113 294L130 299 126 328 108 335Z M167 294L150 299 154 328 172 335Z" fill="#102a39" stroke="#3e9aaa" strokeWidth="2"/>
+                  <path d="M118 115L140 123 162 115 M95 174L116 187 M185 174L164 187" stroke="#d4e9ed" strokeWidth="2" fill="none" opacity=".65"/>
+                  <path d="M112 204L168 204 M122 212L158 212" stroke="#24dff2" strokeWidth="3" opacity=".85"/>
+                  <g fill="#61eaff"><circle cx="107" cy="135" r="3"/><circle cx="173" cy="135" r="3"/><circle cx="105" cy="244" r="3"/><circle cx="175" cy="244" r="3"/></g>
                 </svg>
                 <div className="hud-armor-caption">MARK / INDUSTRIAL ASSIST SYSTEM</div>
               </div>
               <div className="hud-right-stats"><div><small>POWER</small><b>100%</b></div><div><small>CORE</small><b>ACTIVE</b></div><div><small>MODE</small><b>DESIGN</b></div></div>
             </aside>
           </div>
+          {voiceOpen && <div className="voice-console-backdrop" onClick={closeVoice}><div className="voice-console" onClick={e=>e.stopPropagation()}>
+            <div className="voice-console-head"><span><i/> MARK / VOICE LINK</span><button onClick={closeVoice}>×</button></div>
+            <div className="voice-reactor"><div className="voice-reactor-ring"/><div className="voice-reactor-core">M</div></div>
+            <div className="voice-state">{voiceListening?"LISTENING — SPEAK NOW":voiceBusy?"PROCESSING YOUR REQUEST":"VOICE SYSTEM READY"}</div>
+            {voiceText && <div className="voice-transcript"><small>YOU SAID</small>{voiceText}</div>}
+            {voiceReply && <div className="voice-transcript reply"><small>MARK REPLIED</small>{voiceReply}</div>}
+            <button className={voiceListening?"voice-mic listening":"voice-mic"} onClick={startVoiceInput} disabled={voiceListening||voiceBusy}>{voiceListening?"LISTENING…":"●  TAP TO SPEAK"}</button>
+            <p>Allow microphone access when your browser asks. MARK will answer aloud.</p>
+          </div></div>}
           <div className="hud-bottom"><div className="hud-bottom-label">SYSTEM MODULES <small>SELECT A WORKSPACE</small></div><div className="hud-module-row">
             <button onClick={()=>{setHudMode(false);setTab("builder");}}><b>◉</b><span>3D DESIGN LAB</span></button>
             <button onClick={()=>{setHudMode(false);setTab("projects");}}><b>▤</b><span>PROJECTS</span></button>
