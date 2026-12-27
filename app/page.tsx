@@ -1,212 +1,151 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-type Message = { role: "user" | "assistant"; content: string };
-type SpeechRecognitionResultEvent = Event & { results: SpeechRecognitionResultList };
-type SpeechRecognitionErrorEvent = Event & { error: string };
-type SpeechRecognitionLike = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-};
-type SpeechWindow = Window & {
-  SpeechRecognition?: new () => SpeechRecognitionLike;
-  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+type MachineProject = {
+  id: string; name: string; type: string; purpose: string; power: string;
+  capacity: string; material: string; notes: string; created: string;
 };
 
-const starters = [
-  { icon: "⚙️", title: "Mechanical design & CAD", tag: "DESIGN OFFICE", prompt: "Act as the mechanical design department. Help me develop a real machine or mechanical product from requirements through engineering calculations, materials, dimensions, CAD workflow, drawings, safety checks and prototype planning." },
-  { icon: "🤖", title: "Robotics & automation", tag: "AUTOMATION DIVISION", prompt: "Act as the industrial automation department. Develop a practical robotics or automation project including sensors, motors, actuators, control logic, wiring concept, safety and implementation stages." },
-  { icon: "🏭", title: "Manufacturing & fabrication", tag: "PRODUCTION WORKSHOP", prompt: "Act as the manufacturing department. Plan a real fabrication or production project with process selection, workshop layout, machinery, tools, materials, quality checks, labour and cost estimate." },
-  { icon: "🚗", title: "Automotive engineering", tag: "MOBILITY SYSTEMS", prompt: "Act as the automotive engineering department. Help me design, inspect, improve or troubleshoot a vehicle system with clear engineering principles, components, safety and practical steps." },
-  { icon: "🔩", title: "Maintenance & repair", tag: "SERVICE DEPARTMENT", prompt: "Act as the mechanical maintenance department. Help diagnose equipment faults safely, identify likely causes, create an inspection checklist, recommend repair steps and preventive maintenance." },
-  { icon: "⚡", title: "Energy & power systems", tag: "ENERGY SYSTEMS", prompt: "Act as the energy engineering department. Develop a practical mechanical energy project such as a pump, turbine, generator drive or solar tracking mechanism, including calculations, components, materials and testing." }
+const machineTypes = [
+  { name: "Agricultural machines", icon: "🌾", desc: "Planters, threshers, chaff cutters, irrigation pumps" },
+  { name: "Workshop machines", icon: "⚙️", desc: "Lathes, presses, cutters, grinders and lifting tools" },
+  { name: "Production machines", icon: "🏭", desc: "Mixers, conveyors, packaging and processing equipment" },
+  { name: "Automotive machines", icon: "🚗", desc: "Vehicle tools, engine systems and workshop equipment" },
+  { name: "Robotics & automation", icon: "🤖", desc: "Robotic arms, actuators, sensors and control systems" },
+  { name: "Energy machines", icon: "⚡", desc: "Pumps, turbines, generators and power mechanisms" },
 ];
 
+const initial: Omit<MachineProject, "id" | "created"> = {
+  name: "", type: "Agricultural machines", purpose: "", power: "Electric motor",
+  capacity: "", material: "Mild steel", notes: ""
+};
+
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
-  const [notice, setNotice] = useState("");
-  const recognition = useRef<SpeechRecognitionLike | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const [form, setForm] = useState(initial);
+  const [projects, setProjects] = useState<MachineProject[]>([]);
+  const [active, setActive] = useState<MachineProject | null>(null);
+  const [tab, setTab] = useState<"builder" | "projects" | "library">("builder");
+  const [generated, setGenerated] = useState(false);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, busy]);
-
-  useEffect(() => () => {
-    recognition.current?.stop();
-    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+    try { setProjects(JSON.parse(localStorage.getItem("mp-machine-projects") || "[]")); } catch { setProjects([]); }
   }, []);
 
-  function speak(text: string) {
-    if (!voiceEnabled || typeof window === "undefined" || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1;
-    utterance.pitch = 1;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(utterance);
+  useEffect(() => {
+    localStorage.setItem("mp-machine-projects", JSON.stringify(projects));
+  }, [projects]);
+
+  const selectedType = machineTypes.find(x => x.name === (active?.type || form.type)) || machineTypes[0];
+  const project = active || form;
+  const parts = useMemo(() => {
+    const t = project.type;
+    if (t.includes("Agricultural")) return ["Main frame and support structure", "Drive motor / power unit", "Transmission: belt, chain or gearbox", "Working tool / cutting or feeding assembly", "Bearings, shafts and guards", "Controls, emergency stop and fasteners"];
+    if (t.includes("Robotics")) return ["Structural base and arm links", "Servo motors / actuators", "Bearings and joint assemblies", "Controller and motor drivers", "Sensors and limit switches", "Power supply, enclosure and safety guards"];
+    if (t.includes("Automotive")) return ["Main chassis / mounting frame", "Powertrain or drive assembly", "Shafts, bearings and couplings", "Braking and safety components", "Electrical controls and sensors", "Fasteners, guards and service parts"];
+    if (t.includes("Energy")) return ["Machine base and housing", "Prime mover / motor", "Rotor, impeller or turbine assembly", "Shaft, bearings and coupling", "Electrical generator / controls", "Piping, valves and protective guards"];
+    if (t.includes("Production")) return ["Machine frame and enclosure", "Feed hopper / input mechanism", "Drive motor and transmission", "Processing or mixing assembly", "Discharge / conveyor assembly", "Controls, sensors and guarding"];
+    return ["Machine bed and structural frame", "Motor and transmission", "Spindle / working head", "Tooling and work holding", "Bearings, shafts and couplings", "Controls, guards and emergency stop"];
+  }, [project.type]);
+
+  function update(key: keyof typeof initial, value: string) {
+    setActive(null); setForm(prev => ({ ...prev, [key]: value })); setGenerated(false);
   }
 
-  async function sendMessage(text = input) {
-    const content = text.trim();
-    if (!content || busy) return;
-    const nextMessages: Message[] = [...messages, { role: "user", content }];
-    setMessages(nextMessages);
-    setInput("");
-    setNotice("");
-    setBusy(true);
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to reach MARK PAUL MECHANICAL.");
-      const updated = [...nextMessages, { role: "assistant" as const, content: data.reply }];
-      setMessages(updated);
-      speak(data.reply);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Something went wrong.");
-    } finally {
-      setBusy(false);
-    }
+  function buildProject() {
+    if (!form.name.trim() || !form.purpose.trim()) return;
+    const item: MachineProject = { ...form, id: crypto.randomUUID(), created: new Date().toISOString() };
+    setProjects(prev => [item, ...prev]); setActive(item); setGenerated(true); setTab("builder");
   }
 
-  function toggleListening() {
-    if (listening) {
-      recognition.current?.stop();
-      setListening(false);
-      return;
-    }
-    const speechWindow = window as SpeechWindow;
-    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
-    if (!Recognition) {
-      setNotice("Voice typing is not supported by this browser. Try Chrome on Android, or type your message.");
-      return;
-    }
-    const instance = new Recognition();
-    instance.lang = "en-KE";
-    instance.interimResults = true;
-    instance.continuous = false;
-    instance.onresult = (event) => {
-      const transcript = Array.from(event.results).map((result) => result[0].transcript).join("");
-      setInput(transcript);
-    };
-    instance.onerror = (event) => {
-      setNotice(event.error === "not-allowed" ? "Please allow microphone access in your browser." : "Voice input stopped. Please try again.");
-      setListening(false);
-    };
-    instance.onend = () => setListening(false);
-    recognition.current = instance;
-    setNotice("");
-    setListening(true);
-    try { instance.start(); } catch { setListening(false); setNotice("Could not start the microphone. Please try again."); }
+  function openProject(item: MachineProject) {
+    setActive(item); setForm(item); setGenerated(true); setTab("builder");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void sendMessage();
+  function newDesign() {
+    setActive(null); setForm(initial); setGenerated(false); setTab("builder");
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      void sendMessage();
-    }
+  function deleteProject(id: string) {
+    setProjects(prev => prev.filter(p => p.id !== id));
+    if (active?.id === id) newDesign();
   }
 
-  function newChat() {
-    setMessages([]);
-    setNotice("");
-    setInput("");
-    window.speechSynthesis?.cancel();
-    setSpeaking(false);
-  }
+  const updateForm = (key: keyof typeof initial, value: string) => update(key, value);
 
   return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand-lockup">
-          <div className="brand-mark">MP</div>
-          <div><strong>MARK PAUL AI</strong><span>MECHANICAL ENGINEERING • DESIGN • BUILD</span></div>
-        </div>
-        <button className="new-chat" onClick={newChat}>＋ <span>New conversation</span></button>
-        <div className="side-label">COMPANY DEPARTMENTS</div>
-        <div className="side-link active"><span>▦</span> Operations dashboard <small>Company overview</small></div>
-        <div className="side-link"><span>⚙</span> Mechanical design <small>CAD · Drawings · Prototypes</small></div>
-        <div className="side-link"><span>⌁</span> Robotics & automation <small>Controls · Sensors · Robotics</small></div>
-        <div className="side-link"><span>▤</span> Production workshop <small>Fabrication · Manufacturing</small></div>
-        <div className="side-link"><span>◇</span> Automotive systems <small>Mobility · Engines · Machines</small></div>
-        <div className="side-link"><span>ϟ</span> Energy engineering <small>Power · Pumps · Turbines</small></div>
-        <div className="side-link"><span>⌕</span> Maintenance services <small>Inspection · Repair</small></div>
-        <div className="side-footer"><span className="status-dot" /> Your ideas start here.<br /><span className="muted">MARK PAUL AI · Preview 0.1</span></div>
+    <main className="machine-app">
+      <aside className="machine-sidebar">
+        <div className="machine-brand"><div className="machine-logo">MP</div><div><b>MARK PAUL</b><small>MECHANICAL SYSTEMS</small></div></div>
+        <div className="machine-side-caption">ENGINEERING WORKSPACE</div>
+        <button className={tab === "builder" ? "machine-nav active" : "machine-nav"} onClick={() => setTab("builder")}><span>▦</span> Machine builder</button>
+        <button className={tab === "projects" ? "machine-nav active" : "machine-nav"} onClick={() => setTab("projects")}><span>▤</span> My projects <i>{projects.length}</i></button>
+        <button className={tab === "library" ? "machine-nav active" : "machine-nav"} onClick={() => setTab("library")}><span>⚙</span> Machine library</button>
+        <div className="machine-side-caption">DESIGN PROCESS</div>
+        <div className="machine-process"><b>01</b><span>Define requirements</span></div>
+        <div className="machine-process"><b>02</b><span>Configure machine</span></div>
+        <div className="machine-process"><b>03</b><span>Review concept</span></div>
+        <div className="machine-process"><b>04</b><span>Plan fabrication</span></div>
+        <div className="machine-sidebar-foot"><span className="live-led"/> DESIGN SYSTEM ONLINE<small>MP / ENGINEERING SUITE 1.0</small></div>
       </aside>
 
-      <section className="main-panel">
-        <header className="topbar">
-          <div className="mobile-brand"><div className="brand-mark small">MP</div><strong>MARK PAUL AI</strong></div>
-          <div className="topbar-tag"><span className="status-dot" /> MECHANICAL SYSTEMS CONTROL</div>
-          <button className="voice-toggle" onClick={() => { setVoiceEnabled(!voiceEnabled); if (voiceEnabled) window.speechSynthesis?.cancel(); }} title="Toggle spoken replies">
-            {voiceEnabled ? "◖)) Voice on" : "◖ Voice off"}
-          </button>
+      <section className="machine-main">
+        <header className="machine-topbar">
+          <div className="machine-mobile-brand"><span className="machine-logo mini">MP</span> MARK PAUL MECHANICAL</div>
+          <div className="machine-top-status"><span className="live-led"/> ENGINEERING CONTROL SYSTEM</div>
+          <button className="machine-new" onClick={newDesign}>＋ NEW MACHINE</button>
         </header>
 
-        <div className="conversation">
-          {messages.length === 0 ? (
-            <div className="welcome">
-              <div className="eyebrow"><span className="eyebrow-line" /> MARK PAUL MECHANICAL SYSTEMS</div>
-              <h1>Engineering ideas.<br /><span>Built for the real world.</span></h1>
-              <p className="welcome-copy">An engineering and technology company workspace for mechanical design, industrial automation, product development, and practical innovation. Select a department or brief the engineering team on your next project.</p>
-              <div className="company-metrics"><div><small>ENGINEERING DIVISIONS</small><strong>06</strong><span>DESIGN · BUILD · SERVICE</span></div><div><small>ENGINEERING DESK</small><strong className="live-state">● ONLINE</strong><span>READY TO RECEIVE PROJECTS</span></div><div><small>COMPANY CAPABILITIES</small><strong>END-TO-END</strong><span>CONCEPT · DESIGN · PRODUCTION</span></div></div><div className="division-heading"><div><strong>ENGINEERING DIVISIONS</strong><span>SELECT A DEPARTMENT TO OPEN ITS PROJECT WORKSPACE</span></div><span className="division-code">MP / ENG-06</span></div><div className="starter-grid">
-                {starters.map((item) => <button className="starter-card" key={item.title} onClick={() => void sendMessage(item.prompt)}>
-                  <span className="starter-icon">{item.icon}</span><span className="starter-copy"><small>{item.tag}</small><strong>{item.title}</strong></span><span className="starter-arrow">OPEN ↗</span>
-                </button>)}
-              </div>
-            </div>
-          ) : (
-            <div className="messages">
-              {messages.map((message, index) => <article className={`message ${message.role}`} key={index}>
-                <div className="message-avatar">{message.role === "assistant" ? "MP" : "YOU"}</div>
-                <div className="message-body"><div className="message-author">{message.role === "assistant" ? "MARK PAUL AI" : "YOU"}</div><p>{message.content}</p>
-                  {message.role === "assistant" && <button className="speak-button" onClick={() => speak(message.content)}>▶ Listen to reply</button>}
-                </div>
-              </article>)}
-              {busy && <div className="thinking"><span /><span /><span /> Engineering team is processing your brief</div>}
-              <div ref={bottomRef} />
-            </div>
-          )}
-        </div>
+        {tab === "builder" && <div className="machine-content">
+          <div className="machine-heading"><div className="machine-kicker">MECHANICAL DESIGN & DEVELOPMENT / 01</div><h1>Build a machine.<br/><em>Bring an idea to life.</em></h1><p>Configure a machine concept, define its requirements and generate a preliminary engineering workspace with components, a design view and a fabrication plan.</p></div>
+          <div className="machine-builder-grid">
+            <section className="machine-panel machine-form-panel">
+              <div className="machine-panel-head"><div><small>PROJECT CONFIGURATION</small><h2>Machine specifications</h2></div><span className="step-pill">STEP 01 / 04</span></div>
+              <label>Machine name<input value={form.name} onChange={e => updateForm("name", e.target.value)} placeholder="e.g. Multi-purpose maize sheller"/></label>
+              <label>Machine category<select value={form.type} onChange={e => updateForm("type", e.target.value)}>{machineTypes.map(t => <option key={t.name}>{t.name}</option>)}</select></label>
+              <label>What should this machine do?<textarea rows={3} value={form.purpose} onChange={e => updateForm("purpose", e.target.value)} placeholder="Describe the job, materials it handles and the problem it should solve..."/></label>
+              <div className="machine-two-fields"><label>Power source<select value={form.power} onChange={e => updateForm("power", e.target.value)}><option>Electric motor</option><option>Petrol engine</option><option>Diesel engine</option><option>Manual / human powered</option><option>Solar powered</option><option>Hydraulic system</option><option>Pneumatic system</option></select></label><label>Target capacity<input value={form.capacity} onChange={e => updateForm("capacity", e.target.value)} placeholder="e.g. 200 kg/hour"/></label></div>
+              <label>Preferred main material<select value={form.material} onChange={e => updateForm("material", e.target.value)}><option>Mild steel</option><option>Stainless steel</option><option>Aluminium</option><option>Cast iron</option><option>Mixed materials</option><option>Not decided</option></select></label>
+              <label>Extra design requirements<textarea rows={2} value={form.notes} onChange={e => updateForm("notes", e.target.value)} placeholder="Budget, size limits, local availability, safety requirements..."/></label>
+              <button className="machine-primary" onClick={buildProject} disabled={!form.name.trim() || !form.purpose.trim()}>GENERATE MACHINE DESIGN WORKSPACE <span>↗</span></button>
+              <p className="machine-form-note">Creates a preliminary concept workspace. Engineering calculations and safety validation are required before fabrication.</p>
+            </section>
 
-        <div className="composer-wrap">
-          {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice("")}>Dismiss</button></div>}
-          {speaking && <div className="speaking-indicator">♫ Speaking your answer <button onClick={() => { window.speechSynthesis.cancel(); setSpeaking(false); }}>Stop</button></div>}
-          <form className="composer" onSubmit={handleSubmit}>
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleKeyDown} placeholder="Describe a machine, product, mechanism or engineering challenge..." rows={1} aria-label="Message MARK PAUL AI" />
-            <div className="composer-actions">
-              <span className="composer-hint">Enter to send · Shift + Enter for a new line</span>
-              <div className="action-buttons">
-                <button type="button" className={`mic-button ${listening ? "listening" : ""}`} onClick={toggleListening} aria-label={listening ? "Stop voice input" : "Start voice input"}>{listening ? "■" : "🎙"}</button>
-                <button type="submit" className="send-button" disabled={busy || !input.trim()} aria-label="Send message">{busy ? "…" : "↑"}</button>
+            <section className="machine-preview-column">
+              <div className="machine-panel machine-visual-panel">
+                <div className="machine-panel-head"><div><small>LIVE DESIGN VIEWPORT</small><h2>{active?.name || "Machine concept preview"}</h2></div><span className="viewport-live">● PREVIEW</span></div>
+                <div className="machine-blueprint">
+                  <div className="blueprint-label top-left">MP / CAD VIEW 01</div><div className="blueprint-label top-right">ORTHOGRAPHIC / CONCEPT</div>
+                  <svg viewBox="0 0 620 370" role="img" aria-label="Illustrative mechanical machine concept drawing">
+                    <defs><linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#4bdcf2" stopOpacity=".35"/><stop offset="1" stopColor="#0c344c" stopOpacity=".65"/></linearGradient><filter id="machineGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+                    <g stroke="#1c7188" strokeWidth="1" opacity=".35">{Array.from({length:18},(_,i)=><path key={"v"+i} d={`M${i*36} 0V370`}/>)}{Array.from({length:11},(_,i)=><path key={"h"+i} d={`M0 ${i*36}H620`}/>)}</g>
+                    <g fill="none" stroke="#55eaff" strokeWidth="2" filter="url(#machineGlow)">
+                      <path d="M145 260L175 220H440L475 260V300H145Z" fill="url(#metal)"/><path d="M175 220V145H420V220M195 145L220 115H390L420 145" fill="url(#metal)"/><path d="M220 115V85H390V115"/><path d="M250 85V55H360V85"/>
+                      <circle cx="305" cy="180" r="55" fill="#06273a" strokeWidth="4"/><circle cx="305" cy="180" r="38" strokeDasharray="5 5"/><circle cx="305" cy="180" r="15" fill="#1a9db8" fillOpacity=".35"/>
+                      <path d="M145 280H475M175 300V320M445 300V320M205 220V260M405 220V260"/>
+                      <path d="M110 320H510M110 314V326M510 314V326M110 320L120 315M110 320L120 325M510 320L500 315M510 320L500 325" strokeDasharray="none"/>
+                      <path d="M145 125H95V260H145M475 125H525V260H475" strokeDasharray="4 5" opacity=".6"/>
+                    </g>
+                    <g fill="#9af5ff" fontSize="10" fontFamily="monospace"><text x="120" y="108">DRIVE UNIT</text><text x="325" y="174">CORE</text><text x="325" y="188">ASSEMBLY</text><text x="245" y="344">BASE FRAME / CONCEPT DIMENSION</text><text x="20" y="355">NOT FOR MANUFACTURE</text></g>
+                    <g stroke="#36d8ed" fill="none" opacity=".7"><path d="M120 112L170 145M390 110L440 145M470 280L530 300"/></g>
+                  </svg>
+                  <div className="blueprint-bottom"><span>DESIGN STATUS: {generated ? "CONCEPT GENERATED" : "AWAITING INPUT"}</span><span>3D VIEW / SCHEMATIC</span></div>
+                </div>
+                <div className="viewport-tools"><span>⌖ PAN</span><span>＋ ZOOM</span><span>◇ ISOMETRIC</span><span>▱ BLUEPRINT</span></div>
               </div>
-            </div>
-          </form>
-          <p className="disclaimer">MARK PAUL MECHANICAL SYSTEMS · ENGINEERING • DESIGN • PROTOTYPING • AUTOMATION</p>
-        </div>
+              <div className="machine-panel machine-spec-panel"><div className="machine-panel-head"><div><small>SELECTED MACHINE CLASS</small><h2>{selectedType.icon} {selectedType.name}</h2></div></div><p>{selectedType.desc}</p><div className="spec-tags"><span>{project.power}</span><span>{project.material}</span><span>{project.capacity || "Capacity not set"}</span></div></div>
+            </section>
+          </div>
+          {generated && active && <section className="machine-panel generated-panel">
+            <div className="machine-panel-head"><div><small>PROJECT WORKSPACE / {active.id.slice(0,8).toUpperCase()}</small><h2>{active.name} — engineering breakdown</h2></div><span className="step-pill">CONCEPT READY</span></div>
+            <div className="generated-grid"><div><h3>01 / Main assemblies</h3>{parts.map((part,i)=><div className="part-row" key={part}><b>{String(i+1).padStart(2,"0")}</b><span>{part}</span><small>TO DESIGN</small></div>)}</div><div><h3>02 / Fabrication sequence</h3><ol className="fabrication-list"><li>Confirm operating requirements and target output.</li><li>Prepare dimensioned drawings and calculate loads.</li><li>Select components, material grades and suppliers.</li><li>Build a safe prototype and inspect all assemblies.</li><li>Test under controlled conditions and document results.</li></ol><div className="safety-note">SAFETY GATE — Have a qualified mechanical engineer verify loads, rotating parts, guarding, electrical systems and emergency stops before fabrication or operation.</div></div></div>
+            <div className="machine-work-actions"><button onClick={()=>window.print()}>⤓ PRINT DESIGN BRIEF</button><button onClick={()=>setTab("projects")}>OPEN PROJECT FILES ↗</button></div>
+          </section>}
+        </div>}
+
+        {tab === "projects" && <div className="machine-content"><div className="machine-heading"><div className="machine-kicker">ENGINEERING ARCHIVE / 02</div><h1>My machine <em>projects.</em></h1><p>Your saved machine concepts and engineering workspaces.</p></div><div className="project-list">{projects.length===0?<div className="machine-panel empty-projects"><div className="empty-icon">▤</div><h2>No machine projects yet</h2><p>Start a new design and save your first machine concept here.</p><button className="machine-primary" onClick={newDesign}>＋ CREATE A MACHINE</button></div>:projects.map(item=><article className="machine-panel project-card" key={item.id}><div className="project-card-icon">⚙</div><div className="project-card-info"><small>{item.type.toUpperCase()} · {new Date(item.created).toLocaleDateString()}</small><h2>{item.name}</h2><p>{item.purpose}</p><div className="spec-tags"><span>{item.power}</span><span>{item.material}</span><span>{item.capacity||"Capacity TBD"}</span></div></div><div className="project-card-actions"><button onClick={()=>openProject(item)}>OPEN DESIGN ↗</button><button className="delete-project" onClick={()=>deleteProject(item.id)}>DELETE</button></div></article>)}</div></div>}
+
+        {tab === "library" && <div className="machine-content"><div className="machine-heading"><div className="machine-kicker">REFERENCE CATALOGUE / 03</div><h1>Machine <em>library.</em></h1><p>Choose a machine family to start a new engineering design.</p></div><div className="machine-library-grid">{machineTypes.map((t,i)=><button className="machine-library-card" key={t.name} onClick={()=>{newDesign();setForm(prev=>({...prev,type:t.name}));}}><div className="library-card-number">0{i+1} / MACHINE FAMILY</div><div className="library-card-icon">{t.icon}</div><h2>{t.name}</h2><p>{t.desc}</p><span>START DESIGN ↗</span></button>)}</div></div>}
       </section>
     </main>
   );
