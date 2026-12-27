@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type MachineProject = {
   id: string; name: string; type: string; purpose: string; power: string;
@@ -20,6 +20,129 @@ const initial: Omit<MachineProject, "id" | "created"> = {
   name: "", type: "Agricultural machines", purpose: "", power: "Electric motor",
   capacity: "", material: "Mild steel", notes: ""
 };
+
+
+function Machine3DViewport({ category, material }: { category: string; material: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const modelRef = useRef<any>(null);
+  const cameraRef = useRef<any>(null);
+  const dragRef = useRef({ down: false, x: 0, y: 0 });
+  const [width, setWidth] = useState(3.2);
+  const [height, setHeight] = useState(2.2);
+  const [depth, setDepth] = useState(2.1);
+  const [wireframe, setWireframe] = useState(false);
+  const [showDimensions, setShowDimensions] = useState(true);
+
+  useEffect(() => {
+    let renderer: any, scene: any, camera: any, frame = 0, resize: ResizeObserver | undefined;
+    let disposed = false;
+    import("three").then(THREE => {
+      if (disposed || !canvasRef.current) return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color("#04101c");
+      scene.fog = new THREE.Fog("#04101c", 12, 28);
+      camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(6.8, 5.1, 8.2);
+      camera.lookAt(0, 1, 0);
+      cameraRef.current = camera;
+      renderer = new THREE.WebGLRenderer({ canvas: canvasRef.current, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      scene.add(new THREE.HemisphereLight(0x9eeeff, 0x172536, 2.1));
+      const key = new THREE.DirectionalLight(0xffffff, 3.2); key.position.set(5, 9, 6); key.castShadow = true; scene.add(key);
+      const rim = new THREE.PointLight(0x12cfff, 22, 18); rim.position.set(-5, 3, -3); scene.add(rim);
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0x061522, metalness: .35, roughness: .78 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = -.06; floor.receiveShadow = true; scene.add(floor);
+      const grid = new THREE.GridHelper(20, 40, 0x167b91, 0x12364a); grid.position.y = -.045; scene.add(grid);
+
+      const model = new THREE.Group(); model.position.y = 0; scene.add(model); modelRef.current = model;
+      const metalColor = material.toLowerCase().includes("aluminium") ? 0x9bb8c7 : material.toLowerCase().includes("stainless") ? 0xb9cbd1 : 0x55798a;
+      const metal = new THREE.MeshStandardMaterial({ color: metalColor, metalness: .82, roughness: .28, wireframe });
+      const dark = new THREE.MeshStandardMaterial({ color: 0x142a38, metalness: .68, roughness: .36, wireframe });
+      const accent = new THREE.MeshStandardMaterial({ color: 0x08bcd8, emissive: 0x034b66, emissiveIntensity: .65, metalness: .65, roughness: .24, wireframe });
+      const rubber = new THREE.MeshStandardMaterial({ color: 0x101820, roughness: .85, wireframe });
+      const addBox = (x:number,y:number,z:number,sx:number,sy:number,sz:number,mat:any) => { const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;model.add(m);return m; };
+      const addCylinder = (x:number,y:number,z:number,r1:number,r2:number,len:number,mat:any,axis="y") => { const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,32),mat);if(axis==="x")m.rotation.z=Math.PI/2;if(axis==="z")m.rotation.x=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;model.add(m);return m; };
+      const w=width, d=depth, h=height, baseY=.28;
+      // Welded machine base, feet and cross-members
+      addBox(0,baseY,-d/2,w,.16,.14,metal); addBox(0,baseY,d/2,w,.16,.14,metal);
+      addBox(-w/2,baseY,0,.14,.16,d,metal); addBox(w/2,baseY,0,.14,.16,d,metal);
+      for (const x of [-w*.42,w*.42]) for (const z of [-d*.4,d*.4]) { addBox(x,.12,z,.2,.28,.2,dark); addBox(x,.025,z,.3,.05,.3,accent); }
+      addBox(0,baseY+.22,0,w*.78,.12,d*.72,dark);
+      // Drive motor and coupling
+      const motorX=-w*.28, motorY=baseY+.62;
+      addCylinder(motorX,motorY,0,.42,.42,.9,dark,"x");
+      addCylinder(motorX+.48,motorY,0,.17,.17,.16,accent,"x");
+      addBox(motorX,motorY+.45,0,.85,.1,.55,metal);
+      for(let i=0;i<7;i++) addBox(motorX-.28+i*.09,motorY,0,.025,.62,.48,metal);
+      // Main working chamber
+      const chamberX=w*.12, chamberY=baseY+.98;
+      addBox(chamberX,chamberY,0,w*.42,.95,d*.58,metal);
+      addBox(chamberX,chamberY+.5,0,w*.43,.08,d*.6,accent);
+      addCylinder(chamberX,chamberY,0,.31,.31,d*.62,dark,"z");
+      addCylinder(chamberX,chamberY,0,.19,.19,d*.67,accent,"z");
+      // Hopper / feed throat
+      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(.18,.58,.72,4,false),metal);
+      hopper.position.set(chamberX,h*.78,0); hopper.rotation.y=Math.PI/4; hopper.castShadow=true; model.add(hopper);
+      addBox(chamberX,h*.78+.39,0,.78,.08,.78,accent);
+      // Discharge chute
+      const chute=addBox(chamberX+.38,chamberY-.38,d*.25,.55,.18,.38,dark);chute.rotation.z=-.35;
+      // category-specific visible mechanisms
+      if(category.includes("Robotics")) {
+        addCylinder(0,baseY+.5,0,.55,.55,.22,accent);
+        const arm1=addBox(.12,baseY+1.25,0,.3,1.25,.3,metal);arm1.rotation.z=-.28;
+        const joint=addCylinder(.3,baseY+1.82,0,.23,.23,.28,accent,"z");
+        const arm2=addBox(.65,baseY+2.05,0,.25,.95,.25,metal);arm2.rotation.z=.72;
+        addCylinder(.98,baseY+2.42,0,.16,.16,.28,accent,"z");
+        addBox(1.12,baseY+2.55,0,.45,.13,.22,dark);
+      } else if(category.includes("Automotive")) {
+        for(const x of [-w*.38,w*.38]) for(const z of [-d*.48,d*.48]) { addCylinder(x,.35,z,.48,.48,.24,rubber,"z"); addCylinder(x,.35,z+Math.sign(z)*.14,.22,.22,.04,accent,"z"); }
+        addBox(0,baseY+.8,0,w*.66,.36,d*.52,accent);
+        addBox(0,baseY+1.1,0,w*.34,.42,d*.4,metal);
+      } else if(category.includes("Energy")) {
+        addCylinder(chamberX,chamberY+.1,0,.62,.62,.36,accent,"z");
+        for(let i=0;i<8;i++){const a=i*Math.PI/4;const blade=addBox(chamberX+Math.cos(a)*.34,chamberY+.1+Math.sin(a)*.34,0,.42,.07,.13,metal);blade.rotation.z=a;}
+        addCylinder(chamberX+.72,chamberY+.05,0,.36,.36,.7,dark,"x");
+      } else if(category.includes("Agricultural")) {
+        for(let i=0;i<5;i++) addCylinder(chamberX-.38+i*.19,baseY+.7,d*.38,.1,.1,.18,accent,"z");
+        addBox(chamberX+.5,baseY+.5,d*.38,.9,.12,.22,metal);
+      } else if(category.includes("Production")) {
+        for(let i=0;i<5;i++) addCylinder(-w*.25+i*.32,baseY+.52,d*.42,.12,.12,.16,dark,"z");
+        addBox(0,baseY+.38,d*.42,w*.72,.12,.2,accent);
+      } else {
+        addCylinder(chamberX,chamberY,0,.42,.42,.8,accent,"x");
+        addBox(chamberX, chamberY+.72,0,.75,.12,.75,dark);
+      }
+      // Fasteners and small details
+      for(const x of [-w*.43,w*.43]) for(const z of [-d*.42,d*.42]) addCylinder(x,baseY+.1,z,.045,.045,.04,accent);
+      model.traverse((obj:any)=>{if(obj.isMesh){obj.material=obj.material.clone();obj.material.wireframe=wireframe;}});
+      const resizeCanvas=()=>{if(!canvasRef.current||!renderer)return;const box=canvasRef.current.getBoundingClientRect();renderer.setSize(Math.max(1,box.width),Math.max(1,box.height),false);camera.aspect=box.width/Math.max(1,box.height);camera.updateProjectionMatrix();};
+      resize=new ResizeObserver(resizeCanvas);resize.observe(canvasRef.current);resizeCanvas();
+      const animate=()=>{if(disposed)return;frame=requestAnimationFrame(animate);renderer.render(scene,camera);};animate();
+    }).catch(()=>{});
+    return ()=>{disposed=true;cancelAnimationFrame(frame);resize?.disconnect();renderer?.dispose();};
+  }, [category, material, width, height, depth, wireframe]);
+
+  const resetView=()=>{if(cameraRef.current){cameraRef.current.position.set(6.8,5.1,8.2);cameraRef.current.lookAt(0,1,0);}};
+  const pointerDown=(e:React.PointerEvent<HTMLCanvasElement>)=>{dragRef.current={down:true,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);};
+  const pointerMove=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(!dragRef.current.down||!modelRef.current)return;const dx=e.clientX-dragRef.current.x,dy=e.clientY-dragRef.current.y;modelRef.current.rotation.y+=dx*.009;modelRef.current.rotation.x=Math.max(-.45,Math.min(.45,modelRef.current.rotation.x+dy*.006));dragRef.current.x=e.clientX;dragRef.current.y=e.clientY;};
+  const pointerUp=()=>{dragRef.current.down=false;};
+  const zoom=(e:React.WheelEvent<HTMLCanvasElement>)=>{if(!cameraRef.current)return;cameraRef.current.position.multiplyScalar(e.deltaY>0?1.08:.92);cameraRef.current.position.clampLength(4,18);};
+  return <div className="cad-workspace">
+    <div className="cad-toolbar"><span><i/> LIVE 3D MODEL</span><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><button onClick={resetView}>RESET VIEW</button><button onClick={()=>setWireframe(v=>!v)}>{wireframe?"SOLID VIEW":"WIREFRAME"}</button></div>
+    <canvas ref={canvasRef} className="cad-canvas" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onWheel={zoom}/>
+    <div className="cad-dimension-panel"><div className="cad-dimension-title"><b>MODEL DIMENSIONS</b><button onClick={()=>setShowDimensions(v=>!v)}>{showDimensions?"HIDE":"EDIT"}</button></div>{showDimensions&&<div className="cad-sliders">
+      <label>WIDTH <strong>{width.toFixed(1)} m</strong><input type="range" min="1.5" max="5" step=".1" value={width} onChange={e=>setWidth(Number(e.target.value))}/></label>
+      <label>HEIGHT <strong>{height.toFixed(1)} m</strong><input type="range" min="1" max="4" step=".1" value={height} onChange={e=>setHeight(Number(e.target.value))}/></label>
+      <label>DEPTH <strong>{depth.toFixed(1)} m</strong><input type="range" min="1" max="4" step=".1" value={depth} onChange={e=>setDepth(Number(e.target.value))}/></label>
+    </div>}
+    <div className="cad-hint">CONCEPT MODEL · Dimensions update the 3D assembly. Validate engineering tolerances before manufacture.</div></div>
+  </div>;
+}
 
 export default function Home() {
   const [form, setForm] = useState(initial);
@@ -129,24 +252,8 @@ export default function Home() {
             <section className="machine-preview-column">
               <div className="machine-panel machine-visual-panel">
                 <div className="machine-panel-head"><div><small>LIVE DESIGN VIEWPORT</small><h2>{active?.name || "Machine concept preview"}</h2></div><span className="viewport-live">● PREVIEW</span></div>
-                <div className="machine-blueprint">
-                  <div className="blueprint-label top-left">MP / CAD VIEW 01</div><div className="blueprint-label top-right">ORTHOGRAPHIC / CONCEPT</div>
-                  <svg viewBox="0 0 620 370" role="img" aria-label="Illustrative mechanical machine concept drawing">
-                    <defs><linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#4bdcf2" stopOpacity=".35"/><stop offset="1" stopColor="#0c344c" stopOpacity=".65"/></linearGradient><filter id="machineGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-                    <g stroke="#1c7188" strokeWidth="1" opacity=".35">{Array.from({length:18},(_,i)=><path key={"v"+i} d={`M${i*36} 0V370`}/>)}{Array.from({length:11},(_,i)=><path key={"h"+i} d={`M0 ${i*36}H620`}/>)}</g>
-                    <g fill="none" stroke="#55eaff" strokeWidth="2" filter="url(#machineGlow)">
-                      <path d="M145 260L175 220H440L475 260V300H145Z" fill="url(#metal)"/><path d="M175 220V145H420V220M195 145L220 115H390L420 145" fill="url(#metal)"/><path d="M220 115V85H390V115"/><path d="M250 85V55H360V85"/>
-                      <circle cx="305" cy="180" r="55" fill="#06273a" strokeWidth="4"/><circle cx="305" cy="180" r="38" strokeDasharray="5 5"/><circle cx="305" cy="180" r="15" fill="#1a9db8" fillOpacity=".35"/>
-                      <path d="M145 280H475M175 300V320M445 300V320M205 220V260M405 220V260"/>
-                      <path d="M110 320H510M110 314V326M510 314V326M110 320L120 315M110 320L120 325M510 320L500 315M510 320L500 325" strokeDasharray="none"/>
-                      <path d="M145 125H95V260H145M475 125H525V260H475" strokeDasharray="4 5" opacity=".6"/>
-                    </g>
-                    <g fill="#9af5ff" fontSize="10" fontFamily="monospace"><text x="120" y="108">DRIVE UNIT</text><text x="325" y="174">CORE</text><text x="325" y="188">ASSEMBLY</text><text x="245" y="344">BASE FRAME / CONCEPT DIMENSION</text><text x="20" y="355">NOT FOR MANUFACTURE</text></g>
-                    <g stroke="#36d8ed" fill="none" opacity=".7"><path d="M120 112L170 145M390 110L440 145M470 280L530 300"/></g>
-                  </svg>
-                  <div className="blueprint-bottom"><span>DESIGN STATUS: {generated ? "CONCEPT GENERATED" : "AWAITING INPUT"}</span><span>3D VIEW / SCHEMATIC</span></div>
-                </div>
-                <div className="viewport-tools"><span>⌖ PAN</span><span>＋ ZOOM</span><span>◇ ISOMETRIC</span><span>▱ BLUEPRINT</span></div>
+                <Machine3DViewport category={project.type} material={project.material}/>
+
               </div>
               <div className="machine-panel machine-spec-panel"><div className="machine-panel-head"><div><small>SELECTED MACHINE CLASS</small><h2>{selectedType.icon} {selectedType.name}</h2></div></div><p>{selectedType.desc}</p><div className="spec-tags"><span>{project.power}</span><span>{project.material}</span><span>{project.capacity || "Capacity not set"}</span></div></div>
             </section>
