@@ -74,7 +74,7 @@ export default function Home() {
         body: JSON.stringify({ messages: nextMessages })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to reach MARK PAUL AI.");
+      if (!response.ok) throw new Error(data.error || "Unable to reach MARK PAUL MECHANICAL.");
       const updated = [...nextMessages, { role: "assistant" as const, content: data.reply }];
       setMessages(updated);
       speak(data.reply);
@@ -141,21 +141,21 @@ export default function Home() {
       <aside className="sidebar">
         <div className="brand-lockup">
           <div className="brand-mark">MP</div>
-          <div><strong>MARK PAUL AI</strong><span>INVENT • ENGINEER • DISCOVER</span></div>
+          <div><strong>MARK PAUL AI</strong><span>MECHANICAL ENGINEERING • DESIGN • BUILD</span></div>
         </div>
         <button className="new-chat" onClick={newChat}>＋ <span>New conversation</span></button>
         <div className="side-label">YOUR WORKSPACE</div>
-        <div className="side-link active"><span>✳</span> AI Assistant</div>
-        <div className="side-link"><span>⚙</span> Engineering lab <small>Coming soon</small></div>
-        <div className="side-link"><span>◇</span> Invention studio <small>Coming soon</small></div>
-        <div className="side-link"><span>⌘</span> Code workshop <small>Coming soon</small></div>
+        <div className="side-link active"><span>✳</span> Company dashboard</div>
+        <div className="side-link"><span>⚙</span> Mechanical design <small>Concept development</small></div>
+        <div className="side-link"><span>◇</span> Manufacturing studio <small>Workshop planning</small></div>
+        <div className="side-link"><span>⌘</span> Automation systems <small>Controls & robotics</small></div>
         <div className="side-footer"><span className="status-dot" /> Your ideas start here.<br /><span className="muted">MARK PAUL AI · Preview 0.1</span></div>
       </aside>
 
       <section className="main-panel">
         <header className="topbar">
           <div className="mobile-brand"><div className="brand-mark small">MP</div><strong>MARK PAUL AI</strong></div>
-          <div className="topbar-tag"><span className="status-dot" /> AI WORKSPACE</div>
+          <div className="topbar-tag"><span className="status-dot" /> MECHANICAL SYSTEMS CONTROL</div>
           <button className="voice-toggle" onClick={() => { setVoiceEnabled(!voiceEnabled); if (voiceEnabled) window.speechSynthesis?.cancel(); }} title="Toggle spoken replies">
             {voiceEnabled ? "◖)) Voice on" : "◖ Voice off"}
           </button>
@@ -164,9 +164,9 @@ export default function Home() {
         <div className="conversation">
           {messages.length === 0 ? (
             <div className="welcome">
-              <div className="eyebrow"><span className="eyebrow-line" /> YOUR IDEAS. YOUR NEXT BREAKTHROUGH.</div>
-              <h1>Think beyond.<br /><span>Build what matters.</span></h1>
-              <p className="welcome-copy">I'm MARK PAUL AI — your partner for engineering, invention, technology, and discovery. What shall we create today?</p>
+              <div className="eyebrow"><span className="eyebrow-line" /> MARK PAUL MECHANICAL SYSTEMS</div>
+              <h1>Engineering ideas.<br /><span>Built for the real world.</span></h1>
+              <p className="welcome-copy">An engineering and technology company workspace for mechanical design, industrial automation, product development, and practical innovation. Select a department or brief the engineering team on your next project.</p>
               <div className="starter-grid">
                 {starters.map((item) => <button className="starter-card" key={item.title} onClick={() => void sendMessage(item.prompt)}>
                   <span className="starter-icon">{item.icon}</span><strong>{item.title}</strong><span className="starter-arrow">↗</span>
@@ -181,7 +181,7 @@ export default function Home() {
                   {message.role === "assistant" && <button className="speak-button" onClick={() => speak(message.content)}>▶ Listen to reply</button>}
                 </div>
               </article>)}
-              {busy && <div className="thinking"><span /><span /><span /> MARK PAUL AI is thinking</div>}
+              {busy && <div className="thinking"><span /><span /><span /> Engineering team is processing your brief</div>}
               <div ref={bottomRef} />
             </div>
           )}
@@ -191,7 +191,7 @@ export default function Home() {
           {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice("")}>Dismiss</button></div>}
           {speaking && <div className="speaking-indicator">♫ Speaking your answer <button onClick={() => { window.speechSynthesis.cancel(); setSpeaking(false); }}>Stop</button></div>}
           <form className="composer" onSubmit={handleSubmit}>
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleKeyDown} placeholder="Ask MARK PAUL AI anything..." rows={1} aria-label="Message MARK PAUL AI" />
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleKeyDown} placeholder="Describe a machine, product, mechanism or engineering challenge..." rows={1} aria-label="Message MARK PAUL AI" />
             <div className="composer-actions">
               <span className="composer-hint">Enter to send · Shift + Enter for a new line</span>
               <div className="action-buttons">
@@ -200,7 +200,7 @@ export default function Home() {
               </div>
             </div>
           </form>
-          <p className="disclaimer">MARK PAUL AI can make mistakes. Verify important engineering and medical information with qualified professionals.</p>
+          <p className="disclaimer">MARK PAUL MECHANICAL SYSTEMS · ENGINEERING • DESIGN • PROTOTYPING • AUTOMATION</p>
         </div>
       </section>
     </main>
