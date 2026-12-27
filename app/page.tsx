@@ -86,7 +86,7 @@ function Machine3DViewport({ category, material }: { category: string; material:
       addCylinder(chamberX,chamberY,0,.31,.31,d*.62,dark,"z");
       addCylinder(chamberX,chamberY,0,.19,.19,d*.67,accent,"z");
       // Hopper / feed throat
-      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(.18,.58,.72,4,false),metal);
+      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(.18,.58,.72,4,1,false),metal);
       hopper.position.set(chamberX,h*.78,0); hopper.rotation.y=Math.PI/4; hopper.castShadow=true; model.add(hopper);
       addBox(chamberX,h*.78+.39,0,.78,.08,.78,accent);
       // Discharge chute
@@ -150,6 +150,7 @@ export default function Home() {
   const [active, setActive] = useState<MachineProject | null>(null);
   const [tab, setTab] = useState<"builder" | "projects" | "library">("builder");
   const [generated, setGenerated] = useState(false);
+  const [hudMode, setHudMode] = useState(true);
 
   useEffect(() => {
     try { setProjects(JSON.parse(localStorage.getItem("mp-machine-projects") || "[]")); } catch { setProjects([]); }
@@ -212,7 +213,7 @@ export default function Home() {
   const updateForm = (key: keyof typeof initial, value: string) => update(key, value);
 
   return (
-    <main className="machine-app">
+    <main className={hudMode ? "machine-app hud-active" : "machine-app"}>
       <aside className="machine-sidebar">
         <div className="machine-brand"><div className="machine-logo">MP</div><div><b>MARK PAUL</b><small>MECHANICAL SYSTEMS</small></div></div>
         <div className="machine-side-caption">ENGINEERING WORKSPACE</div>
@@ -234,6 +235,58 @@ export default function Home() {
           <button className="machine-new" onClick={newDesign}>＋ NEW MACHINE</button>
         </header>
 
+        {hudMode ? <div className="jarvis-hud-screen">
+          <div className="hud-topline"><div className="hud-brand"><span className="hud-brand-mark">MP</span><span>MARK PAUL<small>MECHANICAL INTELLIGENCE</small></span></div><div className="hud-top-center"><i/> SYSTEM ONLINE <span> / </span> ENGINEERING CORE</div><div className="hud-clock"><b>21:09</b><small>LOCAL SYSTEM TIME</small></div></div>
+          <div className="hud-layout">
+            <aside className="hud-left">
+              <div className="hud-date"><small>APRIL</small><b>27</b><span>MONDAY</span></div>
+              <div className="hud-data-block"><small>01 / MACHINE TELEMETRY</small><div className="hud-data-line"><span>Power reserve</span><b>98.6%</b></div><div className="hud-meter"><i style={{width:"88%"}}/></div><div className="hud-data-line"><span>Core efficiency</span><b>92.4%</b></div><div className="hud-meter"><i style={{width:"92%"}}/></div><div className="hud-data-line"><span>System load</span><b>18.2%</b></div><div className="hud-meter"><i style={{width:"18%"}}/></div></div>
+              <div className="hud-mini-reactor"><div className="hud-mini-ring"><b>100</b><small>POWER</small></div><span>POWER UNIT</span></div>
+              <div className="hud-data-block lower"><small>02 / WORKSHOP STATUS</small><div className="hud-data-line"><span>Projects</span><b>{projects.length.toString().padStart(2,"0")}</b></div><div className="hud-data-line"><span>Design modules</span><b>06</b></div><div className="hud-data-line"><span>CAD engine</span><b className="hud-green">READY</b></div></div>
+            </aside>
+            <section className="hud-center">
+              <div className="hud-center-meta"><span>MARK PAUL / CENTRAL PROCESSOR</span><span>MP–01 · V 1.0</span></div>
+              <div className="hud-reactor-wrap"><div className="hud-orbit orbit-a"/><div className="hud-orbit orbit-b"/><div className="hud-orbit orbit-c"/><div className="hud-reactor-core"><div className="hud-core-glow"/><b>MP</b><small>MECHANICAL<br/>INTELLIGENCE</small></div><span className="hud-orbit-label label-top">SYSTEM CORE</span><span className="hud-orbit-label label-bottom">ENGINEERING ACTIVE</span></div>
+              <div className="hud-center-status"><i/> ALL SYSTEMS OPERATIONAL <span>DESIGN ENGINE READY</span></div>
+              <div className="hud-center-tiny"><span>◈ PRECISION CONTROL</span><span>◈ 3D MODELLING</span><span>◈ MACHINE SYSTEMS</span></div>
+            </section>
+            <aside className="hud-right">
+              <div className="hud-right-head"><small>03 / MECHANICAL AVATAR</small><b>MARK / SUIT SYSTEM</b></div>
+              <div className="hud-armor-art">
+                <div className="armor-halo"/><svg viewBox="0 0 260 370" role="img" aria-label="Futuristic red and gold mechanical armor illustration">
+                  <defs><linearGradient id="armorRed" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#ff6b48"/><stop offset=".45" stopColor="#9e1d19"/><stop offset="1" stopColor="#260d16"/></linearGradient><linearGradient id="armorGold" x1="0" x2="1"><stop stopColor="#fff3a0"/><stop offset=".45" stopColor="#d49b22"/><stop offset="1" stopColor="#5a3510"/></linearGradient><radialGradient id="armorLight"><stop stopColor="#fff"/><stop offset=".3" stopColor="#b6faff"/><stop offset="1" stopColor="#14bce8" stopOpacity="0"/></radialGradient></defs>
+                  <path d="M115 16 Q145 4 177 27 L194 69 181 117 156 140 107 130 81 98 86 48Z" fill="url(#armorRed)" stroke="#f7ad54" strokeWidth="2"/>
+                  <path d="M91 46 Q127 9 174 39 L167 82 Q130 111 94 79Z" fill="url(#armorGold)" stroke="#f8d76c" strokeWidth="2"/>
+                  <path d="M99 59 L122 52 116 72 96 77Z M143 52 L165 58 165 77 144 72Z" fill="#06121d" stroke="#8cf7ff" strokeWidth="2"/>
+                  <path d="M115 130 L80 143 43 177 25 263 58 286 97 224 113 201Z" fill="url(#armorRed)" stroke="#d68d43" strokeWidth="3"/>
+                  <path d="M157 132 L193 145 229 181 242 260 211 285 176 222 158 201Z" fill="url(#armorRed)" stroke="#d68d43" strokeWidth="3"/>
+                  <path d="M89 127 L130 113 171 131 189 211 164 281 95 281 70 211Z" fill="url(#armorRed)" stroke="#d9a64d" strokeWidth="3"/>
+                  <path d="M99 140 L130 130 160 142 153 188 108 188Z" fill="url(#armorGold)" stroke="#ffe28b" strokeWidth="2"/>
+                  <path d="M109 191 L151 191 167 266 130 304 92 266Z" fill="#791d1d" stroke="#dba34c" strokeWidth="3"/>
+                  <path d="M96 282 L126 299 116 358 80 363 72 341Z M164 282 L134 299 145 358 181 363 188 341Z" fill="url(#armorRed)" stroke="#dba34c" strokeWidth="3"/>
+                  <circle cx="130" cy="216" r="27" fill="#b5f9ff" opacity=".9"/><circle cx="130" cy="216" r="42" fill="url(#armorLight)"/>
+                  <path d="M45 182 L70 171 85 204 62 235 44 226Z M215 182 L190 171 175 204 198 235 216 226Z" fill="url(#armorGold)" stroke="#ffe18b" strokeWidth="2"/>
+                </svg>
+                <div className="hud-armor-caption">MARK / INDUSTRIAL ASSIST SYSTEM</div>
+              </div>
+              <div className="hud-right-stats"><div><small>POWER</small><b>100%</b></div><div><small>CORE</small><b>ACTIVE</b></div><div><small>MODE</small><b>DESIGN</b></div></div>
+            </aside>
+          </div>
+          <div className="hud-bottom"><div className="hud-bottom-label">SYSTEM MODULES <small>SELECT A WORKSPACE</small></div><div className="hud-module-row">
+            <button onClick={()=>{setHudMode(false);setTab("builder");}}><b>◉</b><span>3D DESIGN LAB</span></button>
+            <button onClick={()=>{setHudMode(false);setTab("projects");}}><b>▤</b><span>PROJECTS</span></button>
+            <button onClick={()=>{setHudMode(false);setTab("library");}}><b>⚙</b><span>MACHINE LIBRARY</span></button>
+            <button onClick={()=>{setHudMode(false);setTab("builder");newDesign();}}><b>＋</b><span>NEW MACHINE</span></button>
+            <button onClick={()=>{setHudMode(false);setTab("builder");}}><b>⌘</b><span>ENGINEERING</span></button>
+          </div></div>
+          <div className="hud-footer"><span>MARK PAUL MECHANICAL SYSTEMS</span><span>SECURE LOCAL SESSION / 2026</span><span><i/> ALL SYSTEMS OPERATIONAL</span></div>
+        </div> : <>
+        <header className="machine-topbar">
+          <div className="machine-mobile-brand"><span className="machine-logo mini">MP</span> MARK PAUL MECHANICAL</div>
+          <div className="machine-top-status"><span className="live-led"/> ENGINEERING CONTROL SYSTEM</div>
+          <button className="machine-new" onClick={()=>setHudMode(true)}>⌂ HUD HOME</button>
+          <button className="machine-new" onClick={newDesign}>＋ NEW MACHINE</button>
+        </header>
         {tab === "builder" && <div className="machine-content">
           <div className="machine-heading"><div className="machine-kicker">MECHANICAL DESIGN & DEVELOPMENT / 01</div><h1>Build a machine.<br/><em>Bring an idea to life.</em></h1><p>Set the machine specifications once. MARK PAUL creates a concept layout, component overview and fabrication notes without a back-and-forth chat.</p></div>
           <div className="machine-builder-grid">
